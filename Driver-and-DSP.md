@@ -45,7 +45,7 @@ The driver-level graph expresses ownership and routing. The DSP's internal graph
 | Output 1 | The feed routine queues reordered carrier data before the parser runs. The saved graph connects it to the bypass queue. | A change in the parser's return value alone would miss the encoded data. |
 | Output 2 | A conditional branch can supply an input buffer before reordering. Its counter appeared as `capture_count`. | It had no connection and zero counts in both isolated captures. No raw capture was obtained. |
 
-These branch numbers are local to the HDMI processor. **DSP output 2 is unrelated to the Optical transmitter's output type 2.** See the matched-packet comparison.
+These branch numbers are local to the HDMI processor. **DSP output 2 is unrelated to the Optical transmitter's output type 2.** See [the matched-packet comparison](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/DTS-HD-core-extraction).
 
 ## What the temporary C module contributes
 

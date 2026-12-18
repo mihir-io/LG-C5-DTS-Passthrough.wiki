@@ -55,6 +55,6 @@ No. TrueHD sometimes failed to reacquire after earlier profile changes even on a
 
 ## What this predicts for DTS
 
-LG can advertise a high-rate source format because it has another way to deliver usable audio on a narrower output. The experiments found a real AC-3 encode path for the Dolby case. A DTS mixer value or a parser that recognizes a core boundary does not establish an equivalent transformation. Core extraction investigation
+LG can advertise a high-rate source format because it has another way to deliver usable audio on a narrower output. The experiments found a real AC-3 encode path for the Dolby case. A DTS mixer value or a parser that recognizes a core boundary does not establish an equivalent transformation. [Core extraction investigation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/DTS-HD-core-extraction)
 
 **Evidence** · [Stock TrueHD replay and measurements](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/STANDALONE.md) · [Optical controls](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/VALIDATION.md) · [Clock interpretation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference)
