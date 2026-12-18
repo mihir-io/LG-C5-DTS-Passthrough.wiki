@@ -90,4 +90,4 @@ The [Rust editor](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3
 
 A matching pair of full DTS descriptors is left in place, even if LG reordered them. A matching source-facing EDID takes precedence over stale cached data. A receiver change invalidates earlier assumptions. The [native observer](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/src/device/standalone.rs) can defer an inactive input with a known matching proposal until selection. This does not grant credit for an unverified active profile.
 
-**Related** · Format identifiers · Route-dependent filtering · [EDID tests](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/src/device/edid/tests.rs)
+**Related** · [Format identifiers](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) · Route-dependent filtering · [EDID tests](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/src/device/edid/tests.rs)

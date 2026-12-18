@@ -4,5 +4,4 @@
 
 - [C5 audio architecture](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Audio-architecture)
 - [HDMI inputs and EDID](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-and-EDID)
-
-**Operation and evidence**
+- [Codec IDs and clocks](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference)

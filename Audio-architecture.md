@@ -40,7 +40,7 @@ The HDMI receiver reports connection, audio data, a detected codec, rate and the
 
 The kernel's audio layer exposes ALSA controls and an audio hardware abstraction layer (HAL). Decoder containers are identified as ADEC slots. LG must associate the selected HDMI input with a slot, accept a codec and start the slot. On stock software the first confirmed 48 kHz DTS input reached the codec selection function and was refused before that start.
 
-The HDMI port index and the decoder slot are independent. Both observed decoder slots participated in experiments. A stopped slot sometimes retained its former source name. Numbering reference
+The HDMI port index and the decoder slot are independent. Both observed decoder slots participated in experiments. A stopped slot sometimes retained its former source name. [Numbering reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference)
 
 ## 3. DSP and output graph
 
