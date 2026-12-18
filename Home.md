@@ -10,7 +10,7 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 
 | Route | DTS core | DTS-HD MA | Strongest evidence |
 |---|---|---|---|
-| eARC | Confirmed | Confirmed | Receiver format indication and listening. Later silent trials independently checked C5 output events. |
+| [eARC](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/eARC) | Confirmed | Confirmed | Receiver format indication and listening. Later silent trials independently checked C5 output events. |
 | Direct ARC | Confirmed | Excluded from the tested policy | Eight clear cues in sync and fresh 48 kHz callbacks. |
 | Optical | Confirmed | Excluded from the tested policy | Stable DTS indication followed by an audible sync test. |
 | Bluetooth | Silent in diversion test | Silent in diversion test | Audible PCM control. Both encoded inputs were muted on this route. |

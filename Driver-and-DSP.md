@@ -74,7 +74,7 @@ The shared HDMI mask is an important limit. The kernel match alone cannot guaran
 
 The saved DSP1 firmware predicted event 5 for DTS. The kernel's stock comparison stopped at 4. On the first live core pass the C5 accepted event 5 from the active slot for output 3. The hardware interface requested non-PCM at 48 kHz about **0.786 ms** later. Event 0 followed the decoder stop, and the output returned to PCM about **759.7 ms** after the non-PCM request.
 
-That short interval was enough to establish the event mapping. A later, longer run was needed to establish receiver lock and listening.
+That short interval was enough to establish the event mapping. A later, longer run was needed to establish [receiver lock and listening](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/eARC).
 
 ## Why an apparently successful write can fail
 
