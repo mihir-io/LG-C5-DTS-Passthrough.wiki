@@ -46,7 +46,7 @@ Two controls demonstrate the ambiguity.
 - Ordinary E-AC-3 was observed with a 192 kHz transport while the decoder described 48 kHz source audio.
 - A 5.1 AC-3 Optical control produced a callback containing `2 ch`. A different TrueHD input produced a stereo AC-3 program with a similar callback. Only downstream channel information distinguished the latter result.
 
-For PCM, the samples themselves represent channels. For an encoded IEC burst the receiver interprets the payload. A count associated with slots in the carrier is a different measurement from the count of channels in a decoded program. Stock Dolby comparisons
+For PCM, the samples themselves represent channels. For an encoded IEC burst the receiver interprets the payload. A count associated with slots in the carrier is a different measurement from the count of channels in a decoded program. [Stock Dolby comparisons](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Dolby-reference)
 
 ## What N and CTS add
 

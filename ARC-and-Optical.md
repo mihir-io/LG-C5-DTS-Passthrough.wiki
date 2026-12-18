@@ -13,7 +13,7 @@ Both outputs played a source-supplied DTS core on the C5. The source was respons
 | Restricted input block | `29 095707 150750 3d04c0` | `2f 095707 150750 570701 3d04c0 670407` |
 | Accepted DTS route | ADEC 48 and event 5 on HDMI return | An explicit core route on a matching started slot followed by event 5 on Optical |
 
-**Core-only refers to the DTS family.** The project preserves the other formats LG offered on that output. Copying the direct ARC block to Optical would remove capabilities, including an existing MAT descriptor. The C5's handling of that descriptor is described in the stock Dolby comparison.
+**Core-only refers to the DTS family.** The project preserves the other formats LG offered on that output. Copying the direct ARC block to Optical would remove capabilities, including an existing MAT descriptor. The C5's handling of that descriptor is described in [the stock Dolby comparison](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Dolby-reference).
 
 ## Direct ARC
 
