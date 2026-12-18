@@ -26,16 +26,14 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 
 ## Choose a reading path
 
-Chapters are being published individually. Linked titles are ready to read.
-
 | Question | Start here | Then read |
 |---|---|---|
 | How is the C5 built? | [Audio architecture](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Audio-architecture) | [Codec and clock reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) |
 | Why does sound disappear? | [Trace a silent stream](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Troubleshooting) | [Inputs, outputs and cables](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) |
 | Which parts run on the TV? | [Supervisor and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) | [Standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) |
 | Could one app support more firmware versions? | [Packaging and firmware compatibility](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility) | [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) |
-| What survives a restart? | [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) | Evidence and limits |
-| What was actually tested? | [Experiment catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue) | Source map and glossary |
+| What survives a restart? | [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) | [Evidence and limits](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary) |
+| What was actually tested? | [Experiment catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue) | [Source map and glossary](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary) |
 
 ## Where the project stands
 
@@ -43,4 +41,4 @@ The [64-second standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrou
 
 The next engineering questions concern indefinite operation, the first EDID a source reads during a route change, recovery when the driver is unavailable, and sustained playback. A power test covered an already saved setting **without** the driver. It did not validate a permanent installation.
 
-**Reading convention.** “Observed” describes hardware or file readback. “Heard” and “displayed” describe human observations. “Replayed” means a controlled offline test. “Proposed” describes an unimplemented design. How to interpret the evidence
+**Reading convention.** “Observed” describes hardware or file readback. “Heard” and “displayed” describe human observations. “Replayed” means a controlled offline test. “Proposed” describes an unimplemented design. [How to interpret the evidence](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary)

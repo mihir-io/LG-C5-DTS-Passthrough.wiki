@@ -100,4 +100,4 @@ Stock setting, profiles and ordinary PCM verified after cleanup
 
 If a driver read stops completing, stop treating its last result as current. A blocked kernel operation defeated ordinary cleanup in one early experiment. Repeated service restarts also made other tests harder to interpret. [Recovery boundaries](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) describes what the independent process could actually restore.
 
-**Continue** · [Codec and clock reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) · [Experiment catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue) · Evidence and glossary
+**Continue** · [Codec and clock reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) · [Experiment catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue) · [Evidence and glossary](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary)

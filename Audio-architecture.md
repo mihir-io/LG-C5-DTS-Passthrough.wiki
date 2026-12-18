@@ -68,4 +68,4 @@ With the original model, a source was first given an EDID listing DTS. It could 
 
 This is why the project has a configuration component, a small low-level audio component, a controller and a separate display experiment. The [badge](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges) can change without changing the signal, and the driver can work while the label is blank.
 
-**Continue** · [How LG builds an EDID](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-and-EDID) · [Where the C5 exposes evidence](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Troubleshooting) · Reference source map
+**Continue** · [How LG builds an EDID](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-and-EDID) · [Where the C5 exposes evidence](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Troubleshooting) · [Reference source map](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary)

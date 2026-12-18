@@ -117,4 +117,4 @@ Unless a row says otherwise, these are observations of C5 transport and reacquis
 - There is no verified live MA-to-core conversion, general internal-app decoding, DTS:X metadata capture or calibrated channel-by-channel latency measurement.
 - Optical without an available HDMI recovery route, unattended installation, update handling and a second firmware remain separate projects.
 
-For how to weigh these results and where the implementation lives, see Evidence, sources and glossary.
+For how to weigh these results and where the implementation lives, see [Evidence, sources and glossary](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary).
