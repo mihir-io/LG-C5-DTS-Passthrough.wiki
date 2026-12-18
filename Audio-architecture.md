@@ -50,7 +50,7 @@ The driver asks LG's DSP components to configure an HDMI processor, decoder, ren
 - A **bypass branch** carries encoded data. In the saved DSP graph this branch receives reordered carrier data before the parser returns a length.
 - A **conditional capture branch** appeared in the saved firmware. It reported no live traffic in the matched core/HD trials.
 
-The output controller publishes format changes to the kernel. The kernel then configures a transmitter and emits observable state. A status event, a physical link and a receiver decode are three separate milestones. Detailed graph and acceptance rules
+The output controller publishes format changes to the kernel. The kernel then configures a transmitter and emits observable state. A status event, a physical link and a receiver decode are three separate milestones. [Detailed graph and acceptance rules](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Driver-and-DSP)
 
 ## 4. The three output cases
 

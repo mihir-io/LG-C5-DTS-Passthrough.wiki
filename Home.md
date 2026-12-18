@@ -21,7 +21,7 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 ## Three results worth remembering
 
 1. **An EDID is an invitation.** The stock TV knew the connected eARC endpoint accepted DTS. Its HDMI inputs still omitted DTS. When the source finally sent it, the kernel rejected the codec independently. [Follow the two decisions](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-and-EDID)
-2. **An active decoder can forward compressed audio.** Its running state is part of LG's routing machinery. A decoder label of PCM or unknown can coexist with a valid compressed output. See the driver and DSP graphs
+2. **An active decoder can forward compressed audio.** Its running state is part of LG's routing machinery. A decoder label of PCM or unknown can coexist with a valid compressed output. [See the driver and DSP graphs](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Driver-and-DSP)
 3. **The selected output matters.** With Optical selected, stock software accepted a TrueHD input and emitted Dolby Digital stereo in the measured case. The paired DTS-HD experiment found no comparable automatic core extraction. Compare Dolby · Inspect the packet experiment
 
 ## Choose a reading path

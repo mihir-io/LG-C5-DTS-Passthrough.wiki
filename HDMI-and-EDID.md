@@ -34,7 +34,7 @@ The eARC receiver's raw records included `3e1fc0` and `5f5401`. Two LG capabilit
 | 3. Actual input image | `/proc/lg/hdmi20/portN/edid` | The bytes in the TV's driver for the correct physical socket |
 | 4. Source's current view | Fresh full EDID and the audio capability list the source derived from it | Whether renegotiation actually reached the source and the desired format was exposed |
 
-A source can still choose PCM, even when step 4 succeeds. The stock admission control separated source selection from TV rejection.
+A source can still choose PCM, even when step 4 succeeds. The [stock admission control](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Driver-and-DSP) separated source selection from TV rejection.
 
 ### Socket mapping on the tested C5
 
