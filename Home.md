@@ -35,7 +35,7 @@ Chapters are being published individually. Linked titles are ready to read.
 | Which parts run on the TV? | [Supervisor and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) | [Standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) |
 | Could one app support more firmware versions? | [Packaging and firmware compatibility](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility) | [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) |
 | What survives a restart? | [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) | Evidence and limits |
-| What was actually tested? | Experiment catalogue | Source map and glossary |
+| What was actually tested? | [Experiment catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue) | Source map and glossary |
 
 ## Where the project stands
 
