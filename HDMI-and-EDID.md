@@ -76,7 +76,7 @@ The CTA audio block header encodes the payload length in its low five bits. `2c`
 
 1. **The model changed before the live profile did.** The ARC proposal could include DTS while the existing dynamic HDMI record remained unchanged. A built-in input could update immediately. This first looked like a difference between socket pairs.
 2. **Receipt and publication have their own conditions.** In offline replay both same-length MAT differences and added DTS entries were detected. Across 32 update decisions, 24 reached the request branch and eight unchanged cases skipped it. The missing update after an ARC-only restart was consistent with a stale subscription or cached state. No capture proved exactly where the notification went.
-3. **Selection matters.** In the final native trial the service already proposed the desired profile for HDMI 3. The driver still had the stock bytes. Selecting HDMI 3 caused LG to publish the expected bytes. The source independently read them. Trace of that trial
+3. **Selection matters.** In the final native trial the service already proposed the desired profile for HDMI 3. The driver still had the stock bytes. Selecting HDMI 3 caused LG to publish the expected bytes. The source independently read them. [Trace of that trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial)
 
 ### Why a single replacement table is insufficient
 

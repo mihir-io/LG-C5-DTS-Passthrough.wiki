@@ -20,3 +20,4 @@
 
 - [Supervision and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery)
 - [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot)
+- [Standalone trial in RAM](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial)

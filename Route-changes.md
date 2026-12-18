@@ -31,7 +31,7 @@ A later comparison kept the same resident driver and changed only the input to v
 | DTS-HD MA 5.1 | 0.457 s | 0.374 s | HD held on both returns. |
 | TrueHD 6.1 | 0.585 s | 0.904 s | Brief PCM intervals of 0.648 and 0.676 s, then automatic TrueHD recovery. |
 
-HDMI 2 was the return socket. Visiting it was not sufficient to break recovery. A subsequent native eARC trial used LG's profiles directly on the measured receiver without the per-input publication.
+HDMI 2 was the return socket. Visiting it was not sufficient to break recovery. A subsequent [native eARC trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) used LG's profiles directly on the measured receiver without the per-input publication.
 
 ## 2. Sound settings
 

@@ -54,7 +54,7 @@ Both generated clips reconstructed the reference PCM locally and passed offline 
 
 On a stable output, transitions among DTS, DTS-HD, Dolby and PCM worked in the tested material. Another controller revision covered 12 playback windows in 83 seconds, including pauses and seeks. During two early receiver-observed input tests, both TrueHD and MA returned with sound without a playback command. Later tests recorded [timed returns and failure cases](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) separately.
 
-In the standalone trial a single resident driver handled both silent formats, with PCM between them, using LG's own eARC profiles. Those runs verified the TV's output and were not repeated listening tests.
+In the [standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) a single resident driver handled both silent formats, with PCM between them, using LG's own eARC profiles. Those runs verified the TV's output and were not repeated listening tests.
 
 **Still open** · Long uninterrupted playback, absolute lip sync, general compatibility with other sinks and encoders, and [DTS:X metadata preservation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges).
 

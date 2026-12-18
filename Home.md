@@ -32,13 +32,13 @@ Chapters are being published individually. Linked titles are ready to read.
 |---|---|---|
 | How is the C5 built? | [Audio architecture](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Audio-architecture) | [Codec and clock reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) |
 | Why does sound disappear? | Trace a silent stream | [Inputs, outputs and cables](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) |
-| Which parts run on the TV? | [Supervisor and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) | Standalone trial |
+| Which parts run on the TV? | [Supervisor and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) | [Standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) |
 | What survives a restart? | [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) | Evidence and limits |
 | What was actually tested? | Experiment catalogue | Source map and glossary |
 
 ## Where the project stands
 
-The 64-second standalone trial used LG-generated eARC profiles, one driver instance and a Rust controller with its command input closed. It completed both codec checks, returned to PCM and restored the original configuration. Its timer deliberately ended the test. The separate badge prototype and the direct ARC and Optical trials have different evidence.
+The [64-second standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) used LG-generated eARC profiles, one driver instance and a Rust controller with its command input closed. It completed both codec checks, returned to PCM and restored the original configuration. Its timer deliberately ended the test. The separate badge prototype and the direct ARC and Optical trials have different evidence.
 
 The next engineering questions concern indefinite operation, the first EDID a source reads during a route change, recovery when the driver is unavailable, and sustained playback. A power test covered an already saved setting **without** the driver. It did not validate a permanent installation.
 

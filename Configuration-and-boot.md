@@ -61,7 +61,7 @@ Six services were active with zero automatic restarts in the recorded checks. Th
 
 After the power interruption, driver readback showed LG had generated both DTS descriptors on **all four sockets**, with no custom driver loaded. No DTS track was sent during either boot test. This establishes the advertising effect and nothing about successful audio admission at boot.
 
-After restoring `TrueHD`, HDMI 1 and 2 continued offering both formats for at least 118 seconds in one test and 124 seconds in the other. Stock restarts and selection of the inactive input recovered the original profiles. Later standalone experiments used a guarded eARC refresh and targeted selection to clear the corresponding stale profiles without restarting the HDMI services.
+After restoring `TrueHD`, HDMI 1 and 2 continued offering both formats for at least 118 seconds in one test and 124 seconds in the other. Stock restarts and selection of the inactive input recovered the original profiles. Later [standalone experiments](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) used a guarded eARC refresh and targeted selection to clear the corresponding stale profiles without restarting the HDMI services.
 
 ## How early could a recovery process run?
 
