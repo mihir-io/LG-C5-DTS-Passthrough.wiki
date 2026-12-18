@@ -15,3 +15,7 @@
 - [Extracting a DTS core](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/DTS-HD-core-extraction)
 - [Inputs, outputs and cables](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes)
 - [HDMI information badges](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges)
+
+**Operation and evidence**
+
+- [Supervision and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery)

@@ -32,7 +32,7 @@ Chapters are being published individually. Linked titles are ready to read.
 |---|---|---|
 | How is the C5 built? | [Audio architecture](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Audio-architecture) | [Codec and clock reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) |
 | Why does sound disappear? | Trace a silent stream | [Inputs, outputs and cables](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) |
-| Which parts run on the TV? | Supervisor and recovery | Standalone trial |
+| Which parts run on the TV? | [Supervisor and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) | Standalone trial |
 | What survives a restart? | Configuration and boot | Evidence and limits |
 | What was actually tested? | Experiment catalogue | Source map and glossary |
 
