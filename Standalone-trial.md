@@ -52,7 +52,7 @@ The trial clock started before the first complete observation. The following tim
 
 The first distinct and stable states were logged separately. The plotted boundaries indicate observation times. They do not give exact cable edge times or decoder acquisition latency.
 
-| Source material | Independent matching samples | Span | Underflow counter in those samples |
+| Source material | Matching observations | Span | Underflow counter in those samples |
 |---|---:|---:|---|
 | Silent DTS core | 16 | 5.451 s | 1,618 throughout |
 | Silent DTS-HD MA | 17 | 5.823 s | 1,958 throughout |

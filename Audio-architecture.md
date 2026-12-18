@@ -16,7 +16,7 @@ Two flows meet inside the TV. **Capability information travels back toward the p
 | Reference sound settings | Digital Sound Output set to Pass Through, with the output and eARC support recorded separately |
 | Return connection | HDMI 2 on this set. The software can also ask the ARC service which socket it owns. |
 
-The source controller and the C5 kernel module run in different execution environments. A userspace executable built for this TV cannot stand in for a matching kernel component. The project treats the exact firmware, kernel build and observed driver behavior as part of the test identity.
+The C5 runs the Rust supervisor as a 32-bit process and the audio module in the 64-bit kernel. The project treats the exact firmware, kernel build and observed driver behavior as part of the test identity. [Why this matters for distribution](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility)
 
 ## 1. Control and capability negotiation
 
@@ -64,7 +64,9 @@ In the tested system the external ARC sound selection covered both HDMI return m
 
 ## 5. A worked failure and success
 
-With the original model, a source was first given an EDID listing DTS. It could send a DTS signal. The C5 saw it, but the decoder stayed stopped. In a later controlled trial, the temporary model and resident audio rules were both active. The driver accepted the running slot's DTS event and LG selected a 48 kHz non-PCM output. Finally, an audible sample and the receiver display established end-to-end behavior.
+The first confirmed DTS input used the temporary `TrueHD+dts` model setting **with LG's stock audio driver**. The source read an EDID listing DTS and sent a 48 kHz DTS signal. The C5 received it, but the decoder stayed stopped.
+
+In a later controlled trial, the temporary model and resident audio rules were both active. The driver accepted the running slot's DTS event and LG selected a 48 kHz non-PCM output. An audible sample and the receiver display established end-to-end behavior. [Compare experiments A4, A5 and C2–C3](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue)
 
 This is why the project has a configuration component, a small low-level audio component, a controller and a separate display experiment. The [badge](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges) can change without changing the signal, and the driver can work while the label is blank.
 

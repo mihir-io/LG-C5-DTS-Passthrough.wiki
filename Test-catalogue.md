@@ -38,7 +38,7 @@ The original stage names belong to the first capability experiments. A changed p
 | B3 | Mute, change PCM to AC-3 and return to PCM. | All 291 observations showed mute asserted. This checked the reported state during a real format change. No electrical measurement was made. |
 | B4 | Deliberately lose a control reply with a silent PCM source. | The source released its track 4.262 ms after its local deadline, before its waiting control call returned. This demonstrated local timing in that trial. |
 | B5 | End a worker partway through a stock routing change. | The independent observer saw the stopped path and mute. Running stereo returned about 814 ms after detection. |
-| B6 | Model a DSP delay or indefinitely outstanding call. | Some slow calls completed safely. Permanently outstanding cases could defeat recovery. A real early stall later required a TV restart. |
+| B6 | Model a DSP delay or indefinitely outstanding call. | Some slow calls completed safely. Permanently outstanding cases could defeat recovery. In a separate early hardware trial, stalled audio operations required a TV restart. |
 | B7 | Exercise the native process guard without audio changes. | Normal release, closed pipe, missing renewal, malformed message and lease expiry all ended the rehearsal. |
 
 [Driver and DSP](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Driver-and-DSP) · [Number systems](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) · [Supervision and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery)
@@ -89,7 +89,7 @@ Unless a row says otherwise, these are observations of C5 transport and reacquis
 | E6 | Change eARC to Optical and back during core playback, including separate reopenings. | One driver produced six distinct events over 55.65 s. Last frames from an old stream and fresh acquisitions were counted separately. |
 | E7 | Open Optical with a stale DTS label and old matches from idle state. | Requiring new clock and acceptance evidence allowed two further runs of just over 16 s. |
 | E8 | Run stock TrueHD with Optical selected and all experimental components absent. | The receiver reported Dolby Digital stereo for the audible control. The Optical input offer had retained MAT. |
-| E9 | Pair an extracted core with its parent MA program on the inhibited Optical route. | Core produced a fresh event. The original MA input stayed on PCM output mode. No live core extraction was demonstrated. |
+| E9 | Pair an extracted core with its parent MA program while the Optical emitter was off. | Core produced a fresh event. The original MA input stayed on PCM output mode. This comparison measured internal routing only. No live core extraction was demonstrated. |
 | E10 | Replay less restrictive mixer policy and packet processing offline. | 64 routing pairs and 16 bypass pairs supplied no working conversion path. A separate offline converter recovered 3,000 generated and 48 additional reference cores. No live insertion on ARC or Optical. |
 
 [Direct ARC and Optical](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/ARC-and-Optical) · [Stock Dolby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Dolby-reference) · [Packet-level experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/DTS-HD-core-extraction)
