@@ -16,7 +16,7 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 | [Bluetooth](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) | Silent in diversion test | Silent in diversion test | Audible PCM control. Both encoded inputs were muted on this route. |
 | TV speakers and internal apps | Unestablished | Unestablished | Switching away and returning to HDMI tested recovery. Local DTS decoding is a separate question. |
 
-**DTS:X remains open.** A DTS:X-bearing stream played as compatible DTS-HD Master Audio. No measurement at the eARC output established whether object metadata survived. What the badge can say
+**DTS:X remains open.** A DTS:X-bearing stream played as compatible DTS-HD Master Audio. No measurement at the eARC output established whether object metadata survived. [What the badge can say](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges)
 
 ## Three results worth remembering
 

@@ -56,6 +56,6 @@ On a stable output, transitions among DTS, DTS-HD, Dolby and PCM worked in the t
 
 In the standalone trial a single resident driver handled both silent formats, with PCM between them, using LG's own eARC profiles. Those runs verified the TV's output and were not repeated listening tests.
 
-**Still open** · Long uninterrupted playback, absolute lip sync, general compatibility with other sinks and encoders, and DTS:X metadata preservation.
+**Still open** · Long uninterrupted playback, absolute lip sync, general compatibility with other sinks and encoders, and [DTS:X metadata preservation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges).
 
 **Evidence** · [Recorded and live validation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/VALIDATION.md) · [HDMI output verifier](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/src/output.rs) · [Resident C module](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/resident/README.md)

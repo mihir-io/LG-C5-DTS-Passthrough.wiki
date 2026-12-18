@@ -66,6 +66,6 @@ In the tested system the external ARC sound selection covered both HDMI return m
 
 With the original model, a source was first given an EDID listing DTS. It could send a DTS signal. The C5 saw it, but the decoder stayed stopped. In a later controlled trial, the temporary model and resident audio rules were both active. The driver accepted the running slot's DTS event and LG selected a 48 kHz non-PCM output. Finally, an audible sample and the receiver display established end-to-end behavior.
 
-This is why the project has a configuration component, a small low-level audio component, a controller and a separate display experiment. The badge can change without changing the signal, and the driver can work while the label is blank.
+This is why the project has a configuration component, a small low-level audio component, a controller and a separate display experiment. The [badge](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges) can change without changing the signal, and the driver can work while the label is blank.
 
 **Continue** · [How LG builds an EDID](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-and-EDID) · Where the C5 exposes evidence · Reference source map
