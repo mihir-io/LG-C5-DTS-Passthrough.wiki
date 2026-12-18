@@ -1,1 +1,45 @@
-Welcome to the LG-C5-DTS-Passthrough wiki!
+# LG C5 HDMI audio field guide
+
+**Can the C5 forward a DTS bitstream that its stock software refuses?** Yes, on the tested firmware. With temporary changes, the receiver identified DTS core and DTS-HD Master Audio over eARC. DTS core also played over regular ARC and Optical. The C5 could forward a compressed stream even when its own HDMI information panel had no name for it.
+
+This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69**, webOS **10.3.1-3007**. It records an engineering experiment. It makes no compatibility claim for other builds. The reference revision has no installed boot service.
+
+![Four independent questions follow the path from the advertised input profile to the receiver. The example shows DTS core, codec 48 and status 5.](https://raw.githubusercontent.com/wiki/mihir-io/LG-C5-DTS-Passthrough/figures/signal.png)
+
+## What reached the far end?
+
+| Route | DTS core | DTS-HD MA | Strongest evidence |
+|---|---|---|---|
+| eARC | Confirmed | Confirmed | Receiver format indication and listening. Later silent trials independently checked C5 output events. |
+| Direct ARC | Confirmed | Excluded from the tested policy | Eight clear cues in sync and fresh 48 kHz callbacks. |
+| Optical | Confirmed | Excluded from the tested policy | Stable DTS indication followed by an audible sync test. |
+| Bluetooth | Silent in diversion test | Silent in diversion test | Audible PCM control. Both encoded inputs were muted on this route. |
+| TV speakers and internal apps | Unestablished | Unestablished | Switching away and returning to HDMI tested recovery. Local DTS decoding is a separate question. |
+
+**DTS:X remains open.** A DTS:X-bearing stream played as compatible DTS-HD Master Audio. No measurement at the eARC output established whether object metadata survived. What the badge can say
+
+## Three results worth remembering
+
+1. **An EDID is an invitation.** The stock TV knew the connected eARC endpoint accepted DTS. Its HDMI inputs still omitted DTS. When the source finally sent it, the kernel rejected the codec independently. [Follow the two decisions](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-and-EDID)
+2. **An active decoder can forward compressed audio.** Its running state is part of LG's routing machinery. A decoder label of PCM or unknown can coexist with a valid compressed output. See the driver and DSP graphs
+3. **The selected output matters.** With Optical selected, stock software accepted a TrueHD input and emitted Dolby Digital stereo in the measured case. The paired DTS-HD experiment found no comparable automatic core extraction. Compare Dolby · Inspect the packet experiment
+
+## Choose a reading path
+
+Chapters are being published individually. Linked titles are ready to read.
+
+| Question | Start here | Then read |
+|---|---|---|
+| How is the C5 built? | [Audio architecture](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Audio-architecture) | Codec and clock reference |
+| Why does sound disappear? | Trace a silent stream | Inputs, outputs and cables |
+| Which parts run on the TV? | Supervisor and recovery | Standalone trial |
+| What survives a restart? | Configuration and boot | Evidence and limits |
+| What was actually tested? | Experiment catalogue | Source map and glossary |
+
+## Where the project stands
+
+The 64-second standalone trial used LG-generated eARC profiles, one driver instance and a Rust controller with its command input closed. It completed both codec checks, returned to PCM and restored the original configuration. Its timer deliberately ended the test. The separate badge prototype and the direct ARC and Optical trials have different evidence.
+
+The next engineering questions concern indefinite operation, the first EDID a source reads during a route change, recovery when the driver is unavailable, and sustained playback. A power test covered an already saved setting **without** the driver. It did not validate a permanent installation.
+
+**Reading convention.** “Observed” describes hardware or file readback. “Heard” and “displayed” describe human observations. “Replayed” means a controlled offline test. “Proposed” describes an unimplemented design. How to interpret the evidence
