@@ -13,7 +13,7 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 | [eARC](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/eARC) | Confirmed | Confirmed | Receiver format indication and listening. Later silent trials independently checked C5 output events. |
 | [Direct ARC](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/ARC-and-Optical) | Confirmed | Excluded from the tested policy | Eight clear cues in sync and fresh 48 kHz callbacks. |
 | [Optical](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/ARC-and-Optical) | Confirmed | Excluded from the tested policy | Stable DTS indication followed by an audible sync test. |
-| Bluetooth | Silent in diversion test | Silent in diversion test | Audible PCM control. Both encoded inputs were muted on this route. |
+| [Bluetooth](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) | Silent in diversion test | Silent in diversion test | Audible PCM control. Both encoded inputs were muted on this route. |
 | TV speakers and internal apps | Unestablished | Unestablished | Switching away and returning to HDMI tested recovery. Local DTS decoding is a separate question. |
 
 **DTS:X remains open.** A DTS:X-bearing stream played as compatible DTS-HD Master Audio. No measurement at the eARC output established whether object metadata survived. What the badge can say
@@ -31,7 +31,7 @@ Chapters are being published individually. Linked titles are ready to read.
 | Question | Start here | Then read |
 |---|---|---|
 | How is the C5 built? | [Audio architecture](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Audio-architecture) | [Codec and clock reference](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Codec-and-clock-reference) |
-| Why does sound disappear? | Trace a silent stream | Inputs, outputs and cables |
+| Why does sound disappear? | Trace a silent stream | [Inputs, outputs and cables](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes) |
 | Which parts run on the TV? | Supervisor and recovery | Standalone trial |
 | What survives a restart? | Configuration and boot | Evidence and limits |
 | What was actually tested? | Experiment catalogue | Source map and glossary |

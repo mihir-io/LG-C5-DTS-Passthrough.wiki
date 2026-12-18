@@ -13,3 +13,4 @@
 - [Direct ARC and Optical](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/ARC-and-Optical)
 - [Stock Dolby controls](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Dolby-reference)
 - [Extracting a DTS core](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/DTS-HD-core-extraction)
+- [Inputs, outputs and cables](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes)

@@ -51,7 +51,7 @@ This is why the TrueHD study needed the receiver's input-channel display. A rece
 
 ## Control 3 · Does changing input break only DTS?
 
-No. TrueHD sometimes failed to reacquire after earlier profile changes even on a boot during which the DTS module was never loaded. In those failures both HDMI audio clock fields were zero. The later per-input method and native profile approach reduced unnecessary profile changes. What the input-switch controls isolated
+No. TrueHD sometimes failed to reacquire after earlier profile changes even on a boot during which the DTS module was never loaded. In those failures both HDMI audio clock fields were zero. The later per-input method and native profile approach reduced unnecessary profile changes. [What the input-switch controls isolated](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Route-changes)
 
 ## What this predicts for DTS
 
