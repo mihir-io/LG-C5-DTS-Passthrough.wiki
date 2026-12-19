@@ -1,8 +1,8 @@
 # Power-on and first-stream loading
 
-**Both loading modes passed on the C5.** The [event-based trials](#event-based-hardware-results) recovered core and MA already playing at startup and a later first stream after PCM. The earlier [timed trials](#one-use-driver-startup) explain why the policy changed. Recurring installation remains unverified.
+**Both loading modes passed on the C5.** The [recurring trials](#recurring-startup-after-a-clean-stop) covered two consecutive software restarts per policy after a controlled stop. The earlier [one-use event tests](#event-based-hardware-results) and [timed trials](#one-use-driver-startup) explain why the policy changed. Normal power-off still needs a separate test.
 
-[Hardware-tested revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9e35397e1c21a50c2cad3d3abca69ce4d36e8373/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+[Hardware-tested revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9b586adad31c21755704d2ff4a832638e6de8183/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 ## Which option would I notice?
 
@@ -293,3 +293,44 @@ The revised reader checks that LG started PCM and later stopped it on the same d
 Each row had one permission claim, one driver load and one accepted Start. Two samples per row, 10.8 to 24.1 seconds apart, showed the same driver with unchanged underflow counts. Counts could rise during the transition. No DSP reset occurred. These short tests cover startup, with sustained playback and recurring installations outside their scope.
 
 The temporary package was removed and TrueHD restored. A stock restart on HDMI 3 restored the EDID read by the active source. HDMI 1 still held a different profile until selected once. On return to HDMI 3 all four EDIDs, both configuration databases, the menu cache and startup script matched their baselines. Stock 48 kHz stereo PCM passed and the C5 had no test job, supervisor or driver left.
+
+## Recurring startup after a clean stop
+
+**Can the same setup load the driver again on the next boot?** Yes, after the owner has confirmed safe removal. The [two-boot experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9b586adad31c21755704d2ff4a832638e6de8183/C5-core-offline/supervisor/LAUNCHER.md#recurring-startup-after-a-clean-stop) ran on HDMI 3 with bitstream input, Pass Through, eARC and Quick Start+ off. Each policy had one temporary setup, two software restarts and one teardown.
+
+```mermaid
+sequenceDiagram
+    participant T as Test controller
+    participant C as C5 launcher
+    participant O as Driver owner
+    T->>C: Arm recurring once for this mode
+    Note over C,O: Boot 1 with DTS core
+    C->>O: Verify the current audio request
+    O->>O: Claim permission and load once
+    T->>C: Return to quiet PCM and request Stop
+    C->>O: Wait for quiet removal
+    O->>O: Verify removal and renew the same permission
+    Note over C,O: Boot 2 with DTS-HD MA
+    C->>O: Verify the new audio request
+    O->>O: Claim the renewed permission and load once
+    T->>C: Return to quiet PCM and request Disable
+    O->>O: Release driver and keep permission spent
+    C->>C: Restore TrueHD and decline a fresh launch
+```
+
+The test controller requested the clean stop and waited for it to complete before restarting the TV. The C5 handled renewal itself. The file identity and digest of the permission matched across each pair. The same startup job advanced to its final name at the first boot and removed itself at the second. The test controller did not reissue permission, reinstall the job or rewrite the model between the two starts. The 180-second lab timeout could only request Disable.
+
+| Loading mode | First boot with DTS core | Second boot with DTS-HD MA |
+| --- | --- | --- |
+| Power-on, source already playing | 11.12 s from launcher entry to output, including HDMI renegotiation | 6.31 s from launcher entry to output |
+| First-stream, initially on PCM | 5.77 s from the first core rejection to output | 5.66 s from the first MA rejection to output |
+
+The measurement starts differ because first-stream mode deliberately waits through ordinary PCM. The endpoint is LG's eARC callback for a silent track. The test could establish TV output timing only.
+
+On the first power-on boot LG replaced its initial request during renegotiation. The supervisor used the new failure at 34.256 s after boot. On the following boot the observers found the same MA request at ages 14.118 and 14.285 s. Both exceeded the earlier age cutoff. In first-stream mode each boot showed stereo PCM with the driver absent and permission unspent until the source changed format.
+
+All four boots produced one accepted decoder Start each. The two core runs reached 48 kHz and both MA runs reached 192 kHz. No DSP reset occurred. The underflow counters were unchanged between the two encoded samples in each run. The webOS update service reported a failure before launcher entry on one boot and succeeded on the next boot.
+
+After each pair, Disable restored TrueHD and a fresh launcher invocation skipped activation. The final stock restart and input refresh restored all four EDIDs. Configuration files, cache and startup script matched baseline, stereo PCM passed and the temporary package was removed.
+
+**What remains open?** A normal remote-control power-off must give the owner enough notice to release the driver while the audio services still work. The controller initiated that step in these trials. If shutdown interrupts removal, the spent record blocks a fresh load.

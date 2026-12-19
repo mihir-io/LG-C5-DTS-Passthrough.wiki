@@ -1,6 +1,6 @@
 # LG C5 HDMI audio field guide
 
-**[Event-based loading on the C5](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#event-based-hardware-results)** passed four one-use tests. DTS core and DTS-HD MA reached eARC in both power-on and first-stream modes. A real HD startup crossed the former 14-second cutoff. Both processes could still verify the same request and recover audio. The feature remains opt-in.
+**[Recurring startup on the C5](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#recurring-startup-after-a-clean-stop)** passed two consecutive boots in each loading mode. The TV renewed the original permission after a controlled clean stop and started again without a new grant. Both modes delivered DTS core and DTS-HD MA over eARC. Automatic shutdown handling remains unverified.
 
 **Can the C5 forward a DTS bitstream that its stock software refuses?** Yes, on the tested firmware. With temporary changes, the receiver identified DTS core and DTS-HD Master Audio over eARC. DTS core also played over regular ARC and Optical. The C5 could forward a compressed stream even when its own HDMI information panel had no name for it.
 
