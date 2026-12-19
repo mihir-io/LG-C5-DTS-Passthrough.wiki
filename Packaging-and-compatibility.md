@@ -2,7 +2,7 @@
 
 **The current driver already finds the audio functions at load time.** The open question is whether those functions still do what the driver expects on another build. A single control app could serve multiple verified combinations of firmware and hardware. Only one combination has been through the experiments described here.
 
-The [webOS package](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/0bc1785d4a1cabcc7abb0e060981e888dc5ef1d8/C5-core-offline/webos/README.md) now includes the control panel, native service, Rust supervisor and C driver. The reference TV passed the initial compatibility check. See [installation and removal](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal) for the verified steps. A second firmware build has yet to qualify.
+The [webOS package](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/5eb474b3699573cfa3ff8c706722d7537b390a86/C5-core-offline/webos/README.md) now includes the control panel, native service, Rust supervisor and C driver. On the reference TV, version 0.1.3 passed compatibility checks and an install and uninstall with DTS disabled. See [installation and removal](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal) for the verified steps. A second firmware build has yet to qualify.
 
 ## What happens when an address moves?
 

@@ -1,6 +1,6 @@
 # What happens when the app is removed?
 
-**The C5 has run the [webOS control app](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/b7bd922ae6c3daf4a5d3b39afa424e9b2ab81161/C5-core-offline/webos/README.md).** On first launch it asked for access. After explicit approval the screen showed **Compatibility verified** and **Ready to install**. The latter refers to the audio software. Installing the IPK places the controller and module files inside the package, with no startup entry and no driver loaded.
+**The C5 has run the [webOS control app](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/5eb474b3699573cfa3ff8c706722d7537b390a86/C5-core-offline/webos/README.md).** On first launch it asked for access. After explicit approval the screen showed **Compatibility verified** and **Ready to install**. The latter refers to the audio software. Installing the IPK places the controller and module files inside the package, with no startup entry and no driver loaded.
 
 The app package, the audio backend and LG's saved setting have different lifetimes. [Homebrew Channel v0.8.0 asks webOS to remove a package by ID](https://github.com/webosbrew/webos-homebrew-channel/blob/v0.8.0/services/service.ts#L252-L272). We have no verified callback from that operation to undo external changes. Removing just the app could leave the controller running and the saved setting in place.
 
@@ -13,6 +13,23 @@ The app package, the audio backend and LG's saved setting have different lifetim
 | Disable | The original HDMI setting and the disabled software, including the installation receipt. |
 | Restore TV and uninstall | The verified original setting and the webOS app. The project startup entry, controller, driver file and receipts are removed. |
 | Remove the app through Homebrew Channel last | No further changes are required from the audio backend. |
+
+## Disabled installation test on the C5
+
+The reference TV ran version 0.1.3 on firmware 33.31.69. This test used the same on-screen controls available to a user. Separate checks compared the app’s answers with LG’s settings, actual files and kernel state.
+
+| Step | Result |
+| --- | --- |
+| Cancel at **Install audio software?** | The startup directory stayed empty and no installation directory appeared. |
+| Choose **Install**, then **Done** | The app showed **DTS is off**. The installation receipt saved `TrueHD`. There was no activation record and the kernel driver stayed unloaded. |
+| Open **Manage → Installation receipt** | File checks showed **Verified**. The two executable copies and module matched the package and receipt, including their expected owners and file permissions. |
+| Close and reopen the app | It still showed **DTS is off**. The displayed power-on default is the choice for a future activation. The installed controller had no active startup mode. |
+| Cancel removal | The original receipt and all managed files remained intact. |
+| Confirm **Restore TV and uninstall** | The app displayed **Audio software removed**, then **Ready to install**. The startup entry, managed directory, receipt and staging files were gone. |
+
+All 24 files belonging to the separate control app remained intact. Its Homebrew access stayed granted. After the app closed, the local service exited on its own and no project processes remained. The original input, audio settings and eARC connection were verified. The two LG configuration files, EDID cache and Homebrew startup script kept their original checksums and modification times.
+
+The [restoration check](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/5eb474b3699573cfa3ff8c706722d7537b390a86/C5-core-offline/supervisor/MANAGEMENT.md#disabled-installation-on-the-c5) found that the saved and effective settings already matched. No change to `edidType` was necessary. Testing the actual write back to `TrueHD` through this app requires a separate activation trial.
 
 ## How the app reaches the controller
 
@@ -101,6 +118,6 @@ The report preview shows the event count. **View details** shows the exact event
 - The controller recognizes the management app for safe release by an existing owner when HDMI audio is silent and the decoders and counters are stable. The foreground exception cannot initiate driver loading.
 - Both loading modes passed a simulated package deletion and reinstall in disposable directories. A held activation lock delayed removal. A failed setting restore kept the receipt and blocked reactivation. After another change to the field, a retry restored the original before removing the backend.
 - The default supervisor passed 190 native tests and 188 under ARM emulation, plus seven example tests each. The audio decision engine matched the earlier build on 19 recordings with 2,249 responses and 34 fault cases.
-- The [hardware startup trials](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) used temporary jobs. The new installer, actual app removal through Homebrew Channel, cold boot and overnight operation with the installed backend still require hardware checks. Only the measured eARC route qualifies for this initial automatic startup policy.
+- The [hardware startup trials](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) used temporary jobs. Enabling the installed audio software, removal after playback, app deletion and reinstall through Homebrew Channel, cold boot and overnight operation still require hardware checks with this package. Only the measured eARC route qualifies for this initial automatic startup policy.
 
-[Source and validation notes](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/b7bd922ae6c3daf4a5d3b39afa424e9b2ab81161/C5-core-offline/supervisor/MANAGEMENT.md) · [Packaging and compatibility](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility) · [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot)
+[Source and validation notes](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/5eb474b3699573cfa3ff8c706722d7537b390a86/C5-core-offline/supervisor/MANAGEMENT.md) · [Packaging and compatibility](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility) · [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot)
