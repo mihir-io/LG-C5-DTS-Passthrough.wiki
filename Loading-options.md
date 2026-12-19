@@ -1,6 +1,6 @@
 # When can the C5 load DTS support?
 
-The [persistent Rust launcher](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) now implements both loading preferences and a separate boot guard. Its new tests ran on a Linux builder and under ARM emulation. This page records the earlier on-TV evidence behind those decisions.
+The [persistent Rust launcher](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) implements both loading preferences and a separate boot guard. Both options passed [delayed starts in RAM on the C5](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#delayed-starts-on-a-running-c5). This page records the earlier on-TV evidence behind those decisions.
 
 There are two races at power on. **The source chooses its audio format from the HDMI capabilities it reads. LG then tries to start a decoder for the signal it receives.** Winning either race alone can still leave a movie playing in stereo or with no sound.
 
@@ -223,7 +223,7 @@ The least disruptive candidate is a resident driver with one check when it becom
 
 For a future installation, retaining `TrueHD+dts` while enabled would give LG the opportunity to advertise DTS before the driver loads. Explicit disable should restore the original owned setting. The RAM trials temporarily set the model through LG's flash-backed API and supplied a measured profile on one input. They did not prove the first EDID after cold startup or resume. A source that already selected PCM may stay on PCM.
 
-The current worker needs a recognizable failure less than 14 seconds old when it identifies the stream. A delayed startup can miss that window. Concurrent LG changes, driver failure, the first offer on a cold or waking TV and late recovery over ARC or Optical still need separate validation. No boot job was installed.
+Both processes need an initial observation of the failure before it is 14 seconds old. The revised launcher can finish checking that same stream up to 18 seconds after the failure. An actual cold start can still miss the first observation. The first HDMI offer during boot or wake and late recovery over ARC or Optical still need separate validation. No boot job was installed.
 
 ### A possible app setting
 

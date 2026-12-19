@@ -1,6 +1,6 @@
 # LG C5 HDMI audio field guide
 
-**[Power-on and first-stream loading](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher)** covers the new Rust launcher's offline validation, its independent guard and the remaining cold-start tests.
+**[Power-on and first-stream loading](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher)** covers the measured startup gap, four delayed DTS recoveries on a running C5, the independent guard and the remaining cold-start tests.
 
 **Can the C5 forward a DTS bitstream that its stock software refuses?** Yes, on the tested firmware. With temporary changes, the receiver identified DTS core and DTS-HD Master Audio over eARC. DTS core also played over regular ARC and Optical. The C5 could forward a compressed stream even when its own HDMI information panel had no name for it.
 

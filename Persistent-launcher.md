@@ -1,8 +1,8 @@
 # Power-on and first-stream loading
 
-**The Rust launcher has passed offline tests. The C5 has no automatic DTS startup job.** Earlier experiments established that a running C5 could initialize its audio driver without a stream and recover an already-rejected DTS stream. The new code connects those two paths to one independent boot guard. A [stock restart](#stock-c5-startup-timing) now gives us a first estimate of the time available for recovery. Actual launcher startup and shutdown on webOS remain untested.
+**Both loading options recovered DTS core and DTS-HD MA in [delayed starts on a running C5](#delayed-starts-on-a-running-c5).** The experiments reproduced the timing gap from a [stock restart](#stock-c5-startup-timing) using a temporary launcher in RAM. The C5 has no automatic DTS startup job. Actual boot scheduling and shutdown remain untested.
 
-[Implementation and validation report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/84db9d77e37cdcf4e0daa36ef76658cbf9dff5ce/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+[Implementation and validation report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/685c3d968b9c5f55b5e202c5f0c81ef7bab06412/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 ## Which option would I notice?
 
@@ -79,11 +79,11 @@ We identified the existing ten-second sleep by its parent and command line. The 
 
 ### Could an early DTS rejection expire?
 
-The launcher accepts a verified decoder rejection only while it is less than 14 seconds old. The owner repeats that check before activating the driver. If a DTS rejection happened at the PCM request time of 18.028 seconds, the cutoff would be 32.028 seconds. That leaves **about 0.97 seconds** at the observed Homebrew slot. Waiting for the normal boot completion signal would already miss that cutoff.
+The original launcher required a verified decoder rejection less than 14 seconds old even at the last check before activation. If a DTS rejection happened at the PCM request time of 18.028 seconds, the cutoff would be 32.028 seconds. That leaves **about 0.97 seconds** at the observed Homebrew slot. Waiting for the normal boot completion signal would already miss that cutoff.
 
 For scale, an earlier DTS-HD MA test on a running TV took 2.82 seconds from worker start to the request to load the active driver. That older path would exceed this hypothetical budget by about 1.85 seconds. The new launcher has different checks. This PCM run measured neither a DTS rejection nor a failed recovery.
 
-The next experiment should measure the actual job entry and duration of the checks without loading the driver. Keep the freshness limit while evaluating an earlier launch or a way to establish that the same rejected stream has remained on the same input. Reusing an old rejection after an input change could act on the wrong decoder.
+The revised launcher separates finding a fresh rejection from finishing the checks on that same stream. Reusing an old rejection after an input change could act on the wrong decoder.
 
 ### What returned after restart?
 
@@ -91,9 +91,36 @@ The C5 reported stereo PCM over eARC while the silent source was active. Six mon
 
 Inactive HDMI 1 initially used LG's shorter 256-byte EDID. Selecting HDMI 1 once restored its original profile. After returning to HDMI 3, all four EDID readbacks, both configuration databases, the EDID cache and the Homebrew startup script matched their original hashes. No profile write or HDMI service restart was required.
 
+## Delayed starts on a running C5
+
+We let the TV reject a silent HDMI bitstream and kept the source running. A temporary test program waited the measured 13.03 seconds before the launcher began observing the input. Both the listener and the independent driver owner then had to identify the failure from the C5's own records. The test program could veto a different stream. It could never supply a launch authorization in place of either observation.
+
+| Test build | Mode | Input | Delay before launcher entry | Final check after rejection | eARC output after entry |
+| --- | --- | --- | ---: | ---: | ---: |
+| First | Power-on | DTS core | 13.033 s | 17.494 s | 6.093 s |
+| First | First stream | DTS-HD MA | 13.032 s | 17.353 s | 5.968 s |
+| Revised | First stream | DTS core | 13.283 s | 17.286 s | 5.551 s |
+| Revised | Power-on | DTS-HD MA | 13.283 s | 17.282 s | 5.597 s |
+
+For example, in the last row LG rejected the track at time zero. The launcher entered 13.283 seconds later. The driver was ready at 17.420 seconds and LG confirmed the eARC output at 18.880 seconds. The artificial wait was part of the experiment. An ordinary movie started after the power-on load would have the driver available already.
+
+### Why the timing changed
+
+Both processes must observe the rejection **before it is 14 seconds old**. Each can retain its own first observation for up to five seconds of checks, with an absolute activation cutoff at 18 seconds. An ordinary later track retains its original 14-second window. The processes compare the current input, decoder slot, clock, service identities, HDMI offer, packet progress and link events. Missing history, a newer decoder operation or a different session invalidates the earlier evidence.
+
+The first core test came within 0.14 seconds of a separate 22-second limit during the final playback observation. The revised build overlaps two independent read-only checks and still repeats the owner's check after confirmation. All recovery commands retain the age check. Final playback verification checks that the same decoder history and output remain intact after the commands have finished.
+
+The last two tests swapped the loading modes and added a quarter-second of delay. The later of the two initial observations was at 13.642 seconds for core and 13.652 seconds for MA. That leaves **348 ms in the tightest run**. An actual boot could take longer. A late first observation cannot authorize a retry.
+
+### What the tests established
+
+All four runs had one decoder start and one accepted output status event. The TV reported 48 kHz for core and 192 kHz for MA, with no increase in the underflow counter during at least six seconds of sustained monitoring. These are transport measurements. The tracks were silent, so they provide no receiver lock or audible onset timing.
+
+The one-use permission was spent in RAM in every run. After the source stopped, the driver unloaded and the guard restored the temporary model setting to `TrueHD`. Stereo PCM, all four HDMI profiles, the configuration databases and the original service identities checked out. The stock PCM check now recognizes either decoder assignment and requires the same slot to remain active while its peer is idle.
+
 ## What a real boot must establish
 
-1. Measure a real startup job against the first decoder request. Determine whether the owner can validate an already-playing stream within the 14-second age limit.
+1. Measure both processes in a real startup job against LG's first decoder request. Confirm the first observations arrive within 14 seconds even when the TV is busy.
 2. Verify a harmless one-use startup and a second start that correctly skips it. Then test the real driver with ordinary audio and with a source already sending DTS.
 3. Check whether normal shutdown gives the guard time to retire the driver while the audio graph is still observable. Without a clean stop after loading, recurring mode stays off on the next fresh start.
 4. Verify disable, the original `TrueHD` field, actual HDMI readback and ordinary audio. A restored setting and the EDID already cached by a source can differ.
