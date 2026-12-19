@@ -71,6 +71,8 @@ Audio output, video output and device reset had direct configuration-service dep
 
 ## Resume and fresh startup are separate cases
 
+The [overnight control](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#overnight-with-quick-start-off) used stock audio and Quick Start+ off. After about six hours, the remote produced a fresh startup. The TV reported `Init` to `Active` and normal boot completion. Both the idle test process and its RAM marker were gone. The previous session's configuration survived. A working boot launcher remains necessary for unattended operation after this kind of wake.
+
 On this C5, a normal standby request followed by network wake after roughly 30 to 67 seconds preserved the running audio supervisor and driver with either Quick Start+ setting. The power service reported Active Standby and the kernel suspend counters did not advance. LG started the decoder again for the continuing HDMI source. [Standby evidence and timing](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 For a future installation, first identify what survived. A process can outlive its original decoder binding. A saved model value can outlive the driver. A new boot can reuse a boot identifier. Combine uptime, process start time, module identity, service generations and the current receiver state before deciding whether to load, wait or observe recovery. Reuse a verified working path. If the driver is missing, check whether the source is already sending a recently rejected DTS stream. [Loading choices](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options)

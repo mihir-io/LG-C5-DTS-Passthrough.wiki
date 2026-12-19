@@ -122,10 +122,11 @@ Unless a row says otherwise, these are observations of C5 transport and reacquis
 | G6 | [Four active standby combinations](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) with continuous silent input. | Both codecs recovered with Quick Start+ off and on. Each cycle kept the same driver, worker and sender. The TV observed one new decoder start and one new output acceptance. The kernel suspend count stayed at zero. |
 | G7 | Repeat MA after an ambiguous teardown log. | A strict check caught extra PCM route messages during unload. Independent evidence confirmed removal. Waiting for idle state and counters to settle together allowed the repeat to pass that check. |
 | G8 | [Standby build](https://github.com/mihir-io/LG-C5-DTS-Passthrough/tree/984e34eb4e03571957156f38803c22a1ac5d42fe) validation. | 120 native tests and 11 targeted ARM tests passed. The two offline builds agreed on 2,249 decisions across 19 recordings and stopped on all 34 fault cases. The C5 independently matched the recorded decisions. These replays cannot establish real standby timings. |
+| G9 | [Overnight stock control with Quick Start+ off](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#overnight-with-quick-start-off). | About 6 h 11 min between observations. Uptime fell from 19,717 s to 36 s. The temporary process and marker disappeared, and LG recorded a normal boot. No test driver or startup service was installed. |
 
 ## Open coverage
 
-- Forty minutes of instrumented playback covered two separate encoded intervals. Continuous multi-hour movie playback, a long listening session, deep suspend, overnight driver retention and cold startup with an installed launcher are still open.
+- Forty minutes of instrumented playback covered two separate encoded intervals. Continuous multi-hour movie playback, a long listening session, deep suspend, overnight behavior with Quick Start+ on and cold startup with an installed launcher are still open.
 - HDMI 4 had profile and offline coverage. HDMI 2 primarily served as the return connection. Neither has the live source matrix of HDMI 1 and 3.
 - There is no verified live MA-to-core conversion, general internal-app decoding, DTS:X metadata capture or calibrated channel-by-channel latency measurement.
 - Optical without an available HDMI recovery route, unattended installation, update handling and a second firmware remain separate projects.

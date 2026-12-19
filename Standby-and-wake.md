@@ -2,7 +2,7 @@
 
 **The C5 restarted both DTS core and DTS-HD MA over eARC after short standby with Quick Start+ off and on.** In all four combinations the same source kept sending, the same Rust process and driver survived, and LG started the decoder again. No playback restart, input switch or decoder command was needed to recover after wake.
 
-The TV entered LG's **Active Standby**. The kernel recorded zero successful and zero failed suspends. These observations cover standby periods of about 30 to 67 seconds on firmware 33.31.69. They leave overnight retention, deep suspend and a fresh boot as separate questions.
+The TV entered LG's **Active Standby**. The kernel recorded zero successful and zero failed suspends. These observations cover standby periods of about 30 to 67 seconds on firmware 33.31.69. A separate [overnight control with Quick Start+ off](#overnight-with-quick-start-off) produced a fresh boot.
 
 ## What changed during standby?
 
@@ -80,10 +80,40 @@ The revised [driver guard](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blo
 
 The supervisor and kernel module ran from temporary storage. The TV's settings service temporarily saved Quick Start+ and the model key. At the end, Quick Start+ was off, the model was `TrueHD`, both configuration database hashes matched, and the original input profiles, HDMI cache, receiver state, sound settings and display settings matched the baseline. The source independently read its original EDID. HDMI 1 was selected with unmuted 48 kHz PCM. The six monitored LG services had zero restarts and the DSP reset count remained zero. No audio test process, module or startup installation remained.
 
-### What an overnight observation can establish
+## Overnight with Quick Start+ off
 
-A separate control can leave a unique marker and an idle process in temporary memory while the audio configuration stays stock. Compare process start time, marker identity, uptime, service start times and kernel suspend counters across a normal wake. The marker can survive even if a process exits. Conversely, a repeated boot identifier on this firmware cannot prove that a session survived. A missing marker alone may also reflect cleanup.
+**The next remote wake started a fresh webOS session.** The short tests above preserved the running processes. In the overnight control, the worker and its RAM directory were gone and the TV recorded a new boot. A resident audio driver cannot rely on surviving every press of the power button.
 
-This control measures the lifetime of RAM and processes. To establish overnight **DTS** recovery, a later test must also check the loaded driver, the active source and the fresh output callback. A new boot requires separate evidence that the launcher starts and can recover a stream already rejected before it ran.
+The C5 used the stock `TrueHD` model with Quick Start+ off. The DTS module and supervisor were absent before standby. A separate idle process waited in the background, with its PID and start time recorded in a unique directory on `/tmp` backed by `tmpfs`. Its cleanup timer was 36 running hours. A second SSH session verified both before the TV acknowledged Active Standby. No periodic network checks or automatic wake were scheduled.
+
+The first morning read was **6 hours 11 minutes** after the standby acknowledgment. The TV had been switched on with the remote shortly before that read. The elapsed interval comes from the workstation timestamps. The TV's wall clock was unsuitable for comparing sessions.
+
+| Evidence | Before standby | First morning check |
+|---|---|---|
+| Uptime | 19,717.23 s | 35.55 s |
+| Test process and marker | Identity and file verified | Both absent. A second check found no remaining directory. |
+| Power service | Active → Active Standby | Init → Active, reason `remoteKey` at 10.42 s of the new boot |
+| HDMI integration service | Entered active state at 12.513 s of the old boot | New process, active at 12.283 s of the new boot |
+| Input manager and ARC controller | Original processes | Both process IDs and start times changed |
+| LG startup log | Earlier running session | Normal boot complete at 32.06 s |
+
+Some early services showed the **same PID and start timestamp** on both sides. Their repeated identities would have been misleading in isolation. The uptime reset, new power transition, boot log and later services provide independent evidence of a fresh session. The new kernel's zero suspend counters describe only the new session.
+
+The original configuration hashes, HDMI cache, `TrueHD`, Quick Start+ off, eARC and Pass Through were verified again. The source had been left idle. HDMI 1 showed a connection without an audio clock, so the morning check made no playback claim.
+
+### Implication for a standalone installation
+
+```mermaid
+flowchart TD
+    W["TV becomes active"] --> I{"Same verified driver and worker?"}
+    I -->|Yes| R["Recheck the input, receiver and decoder"]
+    I -->|No| B["Check ownership and compatibility, load only a missing driver if enabled"]
+    B --> R
+    R --> D{"Fresh evidence of a rejected DTS start?"}
+    D -->|Yes| T["Verify the live stream and retry that decoder once"]
+    D -->|No| L["Leave working playback alone or wait for a source"]
+```
+
+This is the proposed startup policy. The overnight control did not install a launcher or test DTS from power-on. It also cannot establish how long the TV stayed in Active Standby before the previous session ended, whether a deeper sleep occurred in between, or how an overnight run with Quick Start+ enabled would behave. The next distinct test is a guarded startup with a source already sending DTS, checking the first usable eARC output as well as the driver identity.
 
 [When to load the driver](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options) · [The 40-minute trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading) · [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) · [Test catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue)

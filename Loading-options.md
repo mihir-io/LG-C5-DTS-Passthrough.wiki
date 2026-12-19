@@ -206,7 +206,7 @@ Both options produced LG's **Active Standby**. The same supervisor process, driv
 
 The first longer MA run also exposed a teardown race. Two PCM route callbacks occurred near module removal. The kernel confirmed removal, but the original guard could not verify its expected message sequence. The revised test waits for the decoder and counters to settle together. The repeat passed the strict cleanup check. [Test procedure, timing and limitations](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/STANDBY.md)
 
-The kernel recorded zero suspend cycles. The test therefore establishes short active standby only. After a longer sleep, a fresh boot, or power loss, check the actual driver identity and receiver again before deciding whether a new load is needed.
+The kernel recorded zero suspend cycles during those short tests. In a [separate overnight control](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#overnight-with-quick-start-off) with Quick Start+ off and stock audio, the C5 began a fresh session. An installed launcher must distinguish a surviving instance from a new boot before deciding whether to load the driver. The first-stream option would still need a listener to start in the new session.
 
 ## What this changes for standalone operation
 
