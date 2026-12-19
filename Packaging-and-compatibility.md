@@ -2,7 +2,7 @@
 
 **The current driver already finds the audio functions at load time.** The open question is whether those functions still do what the driver expects on another build. A single control app could serve multiple verified combinations of firmware and hardware. Only one combination has been through the experiments described here.
 
-This page separates existing behavior from a proposed distribution design. There is no installer, automatic startup service or qualified second build in the [reference revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/README.md).
+The [reference revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/README.md) predates the [Rust installation and removal backend](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal). That backend now has an offline-tested setup path and an optional compatibility report. A webOS app package and qualification of a second firmware build remain future work.
 
 ## What happens when an address moves?
 

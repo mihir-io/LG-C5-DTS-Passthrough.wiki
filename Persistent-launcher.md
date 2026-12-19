@@ -1,5 +1,7 @@
 # Power-on and first-stream loading
 
+**[Current development build](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/ba422d572d082f46c1a4c4ddd0f91319fe3cfa19/C5-core-offline/supervisor/MANAGEMENT.md)** uses event-based checks by default for both policies. The new [installation and removal flow](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal) has been tested offline. The measurements below come from earlier temporary startup jobs on the C5.
+
 **Both loading modes recovered after [automatic release in Active Standby](#automatic-shutdown-and-wake).** The C5 restored DTS core in power-on mode and DTS-HD MA in first-stream mode. The earlier [recurring trials](#recurring-startup-after-a-clean-stop) covered two software restarts per policy after a controlled stop. Overnight shutdown with a persistent installation is still an open question.
 
 [Launcher and test report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8d459c5db4492bd3a467ae1155fc2434a7f005d0/C5-core-offline/supervisor/LAUNCHER.md#automatic-shutdown-and-wake) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
@@ -241,7 +243,7 @@ The guard can prevent another attempt on a fresh launch when its durable record 
 
 ## Event-based recovery candidate
 
-The [experimental Rust path](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9e35397e1c21a50c2cad3d3abca69ce4d36e8373/C5-core-offline/supervisor/LAUNCHER.md#event-based-startup-under-evaluation) applies to both loading preferences. It is **opt-in and tested on the C5**. The hardware results above used the earlier policy.
+The [original event-based Rust path](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9e35397e1c21a50c2cad3d3abca69ce4d36e8373/C5-core-offline/supervisor/LAUNCHER.md#event-based-startup-under-evaluation) was an opt-in build during testing on the C5. It is now the [default startup policy](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/ba422d572d082f46c1a4c4ddd0f91319fe3cfa19/C5-core-offline/supervisor/LAUNCHER.md#proving-the-request-is-still-current) for both loading preferences. The historical 14, 18 and 22 second age limits apply to the comparison build.
 
 ```mermaid
 flowchart TD

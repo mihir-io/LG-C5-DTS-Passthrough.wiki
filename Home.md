@@ -1,5 +1,7 @@
 # LG C5 HDMI audio field guide
 
+**[Installation and removal](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal)** now covers the Rust backend, the original HDMI setting, and how a reinstalled app can finish cleanup. This work passed offline tests. The TV interface and installable app are still in development.
+
 **[Automatic shutdown and wake](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#automatic-shutdown-and-wake)** passed in LG Active Standby. The C5 removed the driver, renewed permission and recovered the continuing stream after wake. Power-on restored DTS core and first-stream restored DTS-HD MA. The [timing breakdown](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#why-wake-took-about-nine-seconds) shows why recovery took longer than an ordinary track start.
 
 **Can the C5 forward a DTS bitstream that its stock software refuses?** Yes, on the tested firmware. With temporary changes, the receiver identified DTS core and DTS-HD Master Audio over eARC. DTS core also played over regular ARC and Optical. The C5 could forward a compressed stream even when its own HDMI information panel had no name for it.
