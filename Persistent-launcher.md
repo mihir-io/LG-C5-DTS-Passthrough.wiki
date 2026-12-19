@@ -236,3 +236,29 @@ Core had just 28 ms left at the second observation and 115 ms at final verificat
 The next integration question is whether a full shutdown reliably signals the owner while LG's audio graph can still be inspected. A deliberate stop with a quiet path and a short standby do not establish that. An unclean shutdown after insertion must leave the next fresh launch disabled.
 
 The guard can prevent another attempt on a fresh launch when its durable record survives. It cannot recover a frozen kernel, guarantee that firmware has not already read the model, or prove that a resumed snapshot will run the guard again.
+
+## Event-based recovery candidate
+
+The [experimental Rust path](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/ca240f4bcdc6a4adccca1cc2a321b2805e4938a4/C5-core-offline/supervisor/LAUNCHER.md#event-based-startup-under-evaluation) applies to both loading preferences. It is **opt-in and tested offline**. The hardware results above used the earlier policy.
+
+```mermaid
+flowchart TD
+    H[LG reports HDMI port and audio format] --> C[Same service rejects the matching codec]
+    C --> S[Same decoder thread reports failed Start]
+    S --> Q{Request still matches<br/>the active signal?}
+    Q -->|No or missing history| X[Discard request]
+    Q -->|Both processes agree| D[Verify driver and retry that decoder]
+    D --> R{LG route state}
+    R -->|Matched| O[Check eARC output callback and unmuted decoder]
+    R -->|Stable muted fallback with advancing packets| F[Recheck request before refresh]
+    F --> O
+    R -->|Unresponsive| T[End attempt]
+```
+
+The recorded mode events used input types 4 for DTS and 202 for DTS-HD. The corresponding decoder codec IDs were 48 and 51. The controller and owner now reconstruct the service generation, task IDs, physical input, slot and original events independently. A missing sequence, a subsequent source change or a different decoder operation invalidates the old request. The event reader also checks for a consistent boot clock and rejects an unqualified suspend history.
+
+The 14, 18 and 22 second limits on request age are absent from this candidate. A stream can still fail to qualify if the log rotates or LG omits evidence. The tests kept the recorded events intact while moving the observation as late as 600 seconds. This does not predict how long the TV will retain those lines.
+
+Routing waits for either LG's own decision or a confirmed muted fallback while new packets arrive. Output confirmation requires the expected decoder and eARC callback. Timeouts interrupt stalled work. They never grant permission for a route change. Packet sampling, callback correlation, process heartbeats and quiet removal still use time where duration conveys information about stability or liveness.
+
+The event build passed 161 native and 159 emulated ARM unit tests. The output checker separately matched five captured eARC sequences and rejected all 30 altered versions. The next hardware comparison should start with observation alone, including a deliberately late observation and a source change that must invalidate the old request.
