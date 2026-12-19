@@ -84,6 +84,16 @@ One stock table occupied 13 bytes with 16 bytes available before the next entry.
 
 Supplying the desired audio block **before** generation reproduced 32 route-conditioned cases in the emulator. The test supplied the route decision itself. A live, reliable point to make that decision before the first source read remains unproven.
 
+## A narrower first offer in offline replay
+
+The measured eARC return advertised an HD descriptor of `5f5401` in one recording. LG proposed `5f7e07` for the player, adding rates and flags. On four direct ARC recordings a source initially saw HD even though only a core offer was intended. Correcting the visible EDID later may come too late for the player's first track choice.
+
+The [receiver classifier](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/GENERATION.md) considers one complete descriptor at a time. It refuses to combine separate entries into a capability the receiver never actually reported. It also checks the output, active model and driver, input format choice, and the roles of the input and return sockets. The conservative core candidate is `3d04c0`. A qualifying HD entry can add `5f4401` or `5f5401`. ARC and Optical require independent confirmation for core. This policy limits the proposed offer to tested combinations.
+
+Across 56 recorded and simulated cases, 18 deferred, 12 kept stock and 26 produced a DTS candidate. All 26 restored the original digest in replay. A second [writer comparison](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/FIRST_EDID.md) tested both choosing the block before assembly and adjusting the current LG image before publication. It produced 272 changes to incoming proposals but only 208 driver requests. The writer compares against the previously published image. Distinct proposals can converge to identical bytes, so all 320 immediate repeats skipped a second write.
+
+Neither replay published a new EDID on the TV. The later standby checks began after the source had already acquired a verified profile. They cannot prove that the initial cold-start offer is correct.
+
 ## Rules used by the project
 
 The [Rust editor](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/src/device/edid.rs) checks the whole 256- or 512-byte image, each 128-byte checksum, the expected physical address, CTA block boundaries, audio uniqueness, speaker data, timing area and available space. It rejects ambiguous or oversized layouts. If an edit is needed it moves the following data, updates the CTA offset and checksum, then verifies an exact reverse transformation.

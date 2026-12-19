@@ -2,7 +2,19 @@
 
 The [audio guide](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Home) combines observations from one C5, comparisons of LG's own software behavior, recorded controller decisions and human checks at the far end. These have different strengths. The [experiment catalogue](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Test-catalogue) groups the trials by the question they address.
 
-The reference source is [revision 05a55b3](https://github.com/mihir-io/LG-C5-DTS-Passthrough/tree/05a55b3398db1ca3e44d15f30c7700f21478266d). Implementation links are pinned so a later change to the main project does not silently change the meaning of a measurement. Earlier investigations used different controllers and shorter-lived drivers. Reading the final code alone cannot reproduce that history.
+The original guide uses [revision 05a55b3](https://github.com/mihir-io/LG-C5-DTS-Passthrough/tree/05a55b3398db1ca3e44d15f30c7700f21478266d). The [standby revision 984e34e](https://github.com/mihir-io/LG-C5-DTS-Passthrough/tree/984e34eb4e03571957156f38803c22a1ac5d42fe) includes subsequent work on loading, EDID generation and longer sessions. Each implementation link stays pinned to the code that explains that result.
+
+## Evidence added after the first standalone trial
+
+| Question | Record | Scope |
+|---|---|---|
+| How much logic could move out of C? | [Six decision functions](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/resident/hybrid/README.md) and [module review](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/resident/hybrid/AUDIT.md) | Host and emulated ARM comparisons. The active TV still used the C module. |
+| Can the first EDID be limited to the route and receiver? | [Receiver policy](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/GENERATION.md) and [two possible handoff points](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/FIRST_EDID.md) | Offline generation, writer and readback experiments. Live interception remains open. |
+| Can an idle driver load on the running TV? | [Idle trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/IDLE-STARTUP.md) | Already initialized LG audio services. No claim about the earliest boot phase. |
+| What prevents a repeated failed start? | [Recovery timing](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/BOOT_RECOVERY.md) and [one-use permission](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/BOOT_TRIAL.md) | Measured ordering and an offline design. No installed boot guard. |
+| Can a rejected stream recover during playback? | [Decoder retry](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/DECODER-RETRY.md) and [loading alternatives](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options) | Controlled video and audible checks, then an autonomous TV decision and two separate movie playbacks. |
+| Can the module stay loaded across a format change? | [40-minute trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/ENDURANCE.md) | One driver and two timed intervals separated by PCM. |
+| What survives a power transition? | [Worker report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/STANDBY.md) and [LG power events](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) | Active standby with both Quick Start+ settings. The timing references differ. |
 
 ## How strong is a result?
 
@@ -103,6 +115,9 @@ The [resident C rules test](https://github.com/mihir-io/LG-C5-DTS-Passthrough/bl
 | Term | Meaning in this guide |
 |---|---|
 | Luna / LS2 | webOS service messaging. A service reply reports one component's view of the state. |
+| `servicemanager` | LG's service for prerequisite and priority operations. The experiment ran [separate temporary processes](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery#which-process-is-running). |
+| Active Standby | A state reported by LG's power service. The observed kernel and userspace continued running. Confirm a deeper suspend independently. |
+| Quick Start+ | A power preference. Read back the actual power transitions before inferring what survived. |
 | EIM | External Input Manager. It participates in per-input HDMI profile handling. |
 | ALSA / ADEC | Advanced Linux Sound Architecture and LG's audio decoder instances. A running decoder instance can own a compressed route. |
 | HAL / DSP | Hardware abstraction layer and digital signal processor. The CPU-side driver configures processing blocks and receives format events. |

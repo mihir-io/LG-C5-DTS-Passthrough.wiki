@@ -76,6 +76,12 @@ The saved DSP1 firmware predicted event 5 for DTS. The kernel's stock comparison
 
 That short interval was enough to establish the event mapping. A later, longer run was needed to establish [receiver lock and listening](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/eARC).
 
+## Which decisions were checked in Rust?
+
+An [offline comparison](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/resident/hybrid/README.md) ran six calculations against their C equivalents. They select a slot and output route, match status events, check unmute and start eligibility, and decide which input properties to preserve. Each architecture ran the same 4,836,531 input cases. Native x86-64 and emulated AArch64 both produced zero differences. This is one matrix repeated across architectures. It does not represent millions of independent streams.
+
+The [module audit](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/resident/hybrid/AUDIT.md) separates those calculations from live state. The caller still owns the timing and lifetime of a decoder, the coherence of the sampled state and any action taken after a decision. A slot can be reused. A correct decision on a stale snapshot can affect the wrong stream. Instrumentation on the host covered user-space harnesses. It cannot check a running TV kernel or prove that a callback has finished during unload. The live trials retained the tested C module.
+
 ## Why an apparently successful write can fail
 
 In isolated replay the eARC control returned success even when the harness failed each of four modeled connections in turn. A separate test produced a changed mixer cache despite a failed DSP send. A started flag also survived a missing decoder identifier. The test doubles supplied DSP replies and connection outcomes. These experiments identify limits of the return values, rather than a measured frequency of real hardware failure.
