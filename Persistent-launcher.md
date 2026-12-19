@@ -1,8 +1,8 @@
 # Power-on and first-stream loading
 
-**Both loading options recovered DTS core and DTS-HD MA in [delayed starts on a running C5](#delayed-starts-on-a-running-c5).** A separate [timing job ran during three stock restarts](#real-homebrew-job-timing). We have measured when Homebrew runs a real job. We still need to demonstrate automatic driver activation during boot and clean shutdown. The C5 has no automatic DTS startup job installed.
+**Both loading options recovered DTS core and DTS-HD MA in [delayed starts on a running C5](#delayed-starts-on-a-running-c5).** We also compared [stock startup](#real-homebrew-job-timing) with [two restarts with DTS enabled in the model](#startup-with-dts-enabled-in-the-model). The C5 requested a decoder for both formats only in the latter tests.
 
-[Implementation and validation report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/c80611cf2f1a9981f678d0aed41c52cd79273852/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+[Implementation and validation report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/d1776c808874c807b7ab7282eb0876411d851464/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 ## Which option would I notice?
 
@@ -152,9 +152,37 @@ The observer sampled the TV's boot clock, checked the identity of its own execut
 
 We removed the reports and verified an empty job directory. The DSP reset count and the restart counters of the monitored services remained at zero. Selecting HDMI 1 restored its normal profile and confirmed stereo PCM. After returning to HDMI 3, all four EDIDs, both configuration databases, the EDID cache and the startup script matched their original hashes.
 
+## Startup with DTS enabled in the model
+
+We repeated both encoded restarts with `TrueHD+dts` saved once across the two trials. The HDMI source played the same silent material and its hardware counter kept advancing through each restart. Only the one-use timing job ran. Without the custom driver, LG attempted to select each codec, logged that the kernel did not support it and failed to start the decoder. The eARC link was active with zero channels reported. An unsupported-audio notification was observed during the core trial.
+
+| Silent track | HDMI identified audio | LG failed to start decoder | Rust job entered | Age of failure | Time to 14 s cutoff |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DTS core | 18.361 s | 18.362 s | 30.250 s | 11.888 s | 2.112 s |
+| DTS-HD MA | 18.814 s | 18.815 s | 30.296 s | 11.482 s | 2.518 s |
+
+The last column gives the remaining time to **observe** the original failure. Activating the driver still requires both processes to agree on a live stream, the selected HDMI profile and the receiver. A newer decoder operation also cancels that evidence.
+
+### Two requests on the first restart
+
+```mermaid
+flowchart LR
+    A[18.362 s · Core rejected] --> B[30.250 s · Job enters]
+    B --> C[31.411 s · HDMI loses audio]
+    C --> D[31.487 s · LG stops decoder]
+    D --> E[34.675 s · Core detected again]
+    E --> F[34.676 s · New rejection]
+```
+
+The source saw the old profile, then a short link interruption and the complete DTS profile. LG lost the first signal just 1.161 seconds after the timing job began. A launcher acting on the original request would have to discard it. Spending a one-use permission too early could leave no permission for the second request.
+
+On the second restart the source already had the full DTS profile and read the same profile after reconnection. LG rejected MA once in the first 48.72 seconds. The starting profiles differed, so this comparison cannot attribute the extra request to the codec.
+
+Restoring the model alone still left two inputs advertising DTS. A stock restart with an empty startup directory and input selection restored all four profiles, including the one seen independently by the source. Stereo PCM, both configuration files, the HDMI cache and the startup script matched the original state.
+
 ## What a real boot must establish
 
-1. Repeat the encoded controls with the intended `TrueHD+dts` setting across boot and the driver absent. Check whether LG requests the decoder and records a rejection for each format. Compare those events with both processes' initial observations.
+1. Measure the actual controller and owner during startup. Determine which rejection they can still verify when LG publishes the final profile.
 2. Verify that a second launcher invocation skips a spent permission. The timing observer only tested its own removal. Then test guarded driver startup with ordinary audio and with a source already sending DTS.
 3. Check whether normal shutdown gives the guard time to retire the driver while the audio graph is still observable. Without a clean stop after loading, recurring mode stays off on the next fresh start.
 4. Verify disable, the original `TrueHD` field, actual HDMI readback and ordinary audio. A restored setting and the EDID already cached by a source can differ.
