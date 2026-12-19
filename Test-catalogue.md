@@ -110,9 +110,22 @@ Unless a row says otherwise, these are observations of C5 transport and reacquis
 
 [Panel](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges) · [Configuration and restart](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) · [Standalone trace](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) · [Native validation records](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/VALIDATION.md)
 
+## G · Loading, resident playback and power transitions
+
+| ID | Test | Evidence and limits |
+|---|---|---|
+| G1 | [Load with no audio](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/IDLE-STARTUP.md) on an already booted TV. | Pausing left an active PCM carrier, so that attempt correctly declined. An idle path later allowed six observations across 907 ms with neither a new start nor an accepted DTS event. The driver unloaded. Earlier boot initialization remains separate. |
+| G2 | [Recover a rejected start](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#if-the-first-request-was-missed) without restarting HDMI services. | Core and MA recovered through audio-only actions. The moving-picture checks showed no visible glitch during recovery or removal. Both audible checks produced sound. The first core tone number was unknown and the MA estimate was approximate. |
+| G3 | [Move the decision to the TV](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#can-the-tv-make-the-decision-on-its-own). | The HDMI 3 core run took 9.63 s from rejection to callback. Two independent HDMI 1 MA movie playbacks took 9.76 and 9.90 s. The source kept playing. These times include verification and deliberate waits. |
+| G4 | [Keep one module for 40 minutes](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading). | Each format ran for just over 1,200 s after lock. No underflow increase within either interval. The intentional PCM gap separates the two intervals. Waking the original source restored the final PCM check. |
+| G5 | Stock power control, Quick Start+ off. | Active Standby lasted about 24.51 s. Wi-Fi wake preserved the RAM marker, HDMI process and 48 kHz PCM route. |
+| G6 | [Four active standby combinations](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) with continuous silent input. | Both codecs recovered with Quick Start+ off and on. Each cycle kept the same driver, worker and sender. The TV observed one new decoder start and one new output acceptance. The kernel suspend count stayed at zero. |
+| G7 | Repeat MA after an ambiguous teardown log. | A strict check caught extra PCM route messages during unload. Independent evidence confirmed removal. Waiting for idle state and counters to settle together allowed the repeat to pass that check. |
+| G8 | [Standby build](https://github.com/mihir-io/LG-C5-DTS-Passthrough/tree/984e34eb4e03571957156f38803c22a1ac5d42fe) validation. | 120 native tests and 11 targeted ARM tests passed. The two offline builds agreed on 2,249 decisions across 19 recordings and stopped on all 34 fault cases. The C5 independently matched the recorded decisions. These replays cannot establish real standby timings. |
+
 ## Open coverage
 
-- Continuous 30–60 minute listening and repeated long-running transitions remain deferred. No lifetime reliability estimate follows from these trials.
+- Forty minutes of instrumented playback covered two separate encoded intervals. Continuous multi-hour movie playback, a long listening session, deep suspend, overnight driver retention and cold startup with an installed launcher are still open.
 - HDMI 4 had profile and offline coverage. HDMI 2 primarily served as the return connection. Neither has the live source matrix of HDMI 1 and 3.
 - There is no verified live MA-to-core conversion, general internal-app decoding, DTS:X metadata capture or calibrated channel-by-channel latency measurement.
 - Optical without an available HDMI recovery route, unattended installation, update handling and a second firmware remain separate projects.

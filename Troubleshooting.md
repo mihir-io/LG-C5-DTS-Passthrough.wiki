@@ -78,6 +78,14 @@ With the early DTS offer in place, the C5 measured 48 kHz DTS. The decoder repor
 
 The receiver locked onto the expected program, the output callback matched and audible cues arrived. The HDMI details screen still had an empty space next to the resolution. The later [panel experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges) fixed that layer independently.
 
+## When the problem follows standby
+
+1. **Identify the power transition.** Check the LG power log, uptime, kernel suspend counters and service start times. A blank panel may still have an active operating system. A boot ID alone was ambiguous on this firmware.
+2. **Check the source separately.** A sleeping HDMI source can leave video connected while the TV reports `AudioData=0`, `NO_AUDIO` and zero audio clock values. In the endurance cleanup and again during the standby rehearsal, waking the source and generating normal menu audio restored PCM without a TV reboot.
+3. **Check what survived.** Compare the controller start time, driver owner and original profile. LG's `servicemanager` can be present even when there is no [project process](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery#which-process-is-running). A saved `TrueHD+dts` model alone says nothing about the driver.
+4. **Require fresh evidence.** If the source clock kept running and LG reopened the decoder, look for a new start, a matching output event on the right slot, an unmuted path and advancing input counters. In the [short wake tests](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake), the MA callback could arrive before LG marked the screen fully active.
+5. **Check cleanup independently.** A missing acknowledgment may mean that a guard exited, a deadline expired or an unexpected message appeared. Check whether the module is absent and the original configuration and offers are present before deciding whether further recovery is needed.
+
 ## Leave a useful report
 
 Preserve order and timing. Use relative time, an anonymous session label and the smallest observations that distinguish the cases. Omit network identifiers, personal names, raw memory, full service dumps and media titles.

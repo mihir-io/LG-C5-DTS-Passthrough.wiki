@@ -19,6 +19,24 @@ The project used several generations of instrumentation. Early tests used separa
 
 The Rust crate forbids unsafe code in its own sources. This scope excludes dependencies, the C component, the kernel and LG firmware. Changing language does not remove the possibility of a blocking driver call.
 
+## Which process is running?
+
+During the 40-minute trial, all three project processes resolved to **one executable** in a randomly named directory under `/tmp/c5-rust.*/c5-supervisor`. The C5's mount table identified `/tmp` as `tmpfs`. The launcher transferred the verified program and audio module into that private directory for the trial. The parent started its helpers using `/proc/self/exe`, which refers to the same mapped executable. The three command lines distinguish the work each process performs.
+
+| Observed role | Endurance argument | Standby equivalent |
+|---|---|---|
+| Main controller and observations | `--c5-endurance` | `--c5-standby` |
+| Independent model and profile restoration | `--c5-endurance-guard` | `--c5-standby-guard` |
+| Driver owner and verified unload | `--c5-endurance-driver` | `--c5-standby-driver` |
+
+The [guard implementation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/src/device/guard.rs) uses dedicated command pipes. The audio module itself runs in the kernel. Closing a terminal, finding a filename or counting user processes alone cannot establish whether the module has unloaded. Check module presence, the restoration messages and the actual output path.
+
+### LG's servicemanager
+
+The stock executable `/usr/sbin/servicemanager` belongs to `servicemanager.service`, with PID 1 as its parent. The measured unit in `/etc/systemd/system/servicemanager.service` starts after the Luna hub and the volatile mount service. It has a restart-on-failure policy. The registered Luna name is `com.webos.service.servicemanager`. Its internal API lists status, launch and close operations for prerequisite services, plus priority controls.
+
+Those observations identify LG's own service. The experiment had no registration with that service, no unit of its own and no installed launcher. The service's restart policy therefore says nothing about the lifetime of `c5-supervisor`.
+
 ## Anatomy of a bounded session
 
 1. **Inspect stock.** Check target software, expected module identities, absence of a previous driver, menu state, foreground input, known EDIDs, receiver capability and unmuted PCM. The measured compatibility checks include eight stock module references.
@@ -29,6 +47,12 @@ The Rust crate forbids unsafe code in its own sources. This scope excludes depen
 6. **Close in order.** End the active session and release the driver. The configuration owner waits for the driver to be absent, restores the saved model and refreshes stale LG profiles when the measured conditions allow. Compare the final state and verify PCM independently.
 
 An early callback during a known route transition can be held temporarily. A nominally correct EDID and a menu acknowledgment alone cannot authorize indefinite operation.
+
+## Keeping the worker across wake
+
+The [standby test](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) separates a planned power transition from a fault in a playing stream. Once the initial recovery is verified, the normal fast playback sampler ends. The standby observer monitors the expected power sequence and driver counters, renews the two guards locally and checks for new output evidence after wake. It does not extend the ordinary playback outage allowance. A frozen CPU cannot send a heartbeat. Only the standby test uses a clock that excludes CPU suspension for the guard deadlines.
+
+The guard still demands a quiet path before releasing the driver. After a wake the decoder may settle before LG finishes its last PCM route callbacks. The revised test also checks that the routing counters have stopped changing and rechecks the foreground before releasing. See [the cleanup repeat](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#why-the-first-ma-run-was-repeated).
 
 ## Which safeguards are experiments?
 
