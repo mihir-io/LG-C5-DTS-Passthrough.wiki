@@ -122,7 +122,15 @@ sequenceDiagram
 
 The long intervals include the preliminary diagnostic, two deliberate observation periods and repeated source checks. The short intervals begin when bypass already matched. Neither interval is a prediction of normal startup time or a lip-sync measurement. Underflow counters rose by 12 for core and four for HD around the transition, then held steady through eight checks. Both streams retained the ambiguous decoder field `CurCodec=UNKNOWN`.
 
-**What a viewer might notice.** We switched inputs to set up and leave the experiment. Each recovery itself stayed on HDMI 3 with the same EDID, HDMI service and source. Neither end logged a video reset tied to the recovery. A periodic HDMI warning continued after testing. The display was blanked, so there is no visual verification of uninterrupted frames. The samples were silent and the receiver was muted. These results establish C5 output behavior. Receiver lock time and the first audible sample remain unmeasured for late loading.
+### Did the picture change?
+
+**A viewer watched both recoveries and saw no flicker, blackout or pause during loading, audio recovery or unloading.** The first trial had the display blanked. We repeated it with one continuous 48 fps H.264 video showing a moving sailboat, a sweeping gold marker and a frame counter. On-screen labels identified each step. The deliberate switches into and out of HDMI 3 bracketed the test and were excluded from the observation.
+
+An initial attempt stopped early when two source readings reported the same write count. The guard restored the original setting. The external controller then sampled more often within the same deadline and still required fresh progress before each action. The C5 software stayed the same.
+
+During the completed repeat, the source rendered all 2,219 decoded frames in 46.24 seconds. Both formats reached the correct DSP bypass and eARC callback. All four HDMI profiles returned identical hashes, the HDMI service stayed up and no DSP reset occurred. This provides a viewer observation and a separate source-side check. Individual panel frames were not recorded. The samples were silent and the receiver was muted, so receiver lock time and the first audible sample remain unmeasured.
+
+[Moving picture test and timing](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9af05f0862a79221bfd0a8984c3ed51bd0c57dbe/C5-core-offline/supervisor/DECODER-RETRY.md#moving-picture-repeat)
 
 Each stream returned to PCM before the temporary driver was removed. An independent guard restored `TrueHD` after the second run. Both configuration databases and the saved EDID cache matched their original hashes. HDMI 3 had LG's full stock profile after selection, where an earlier idle capture showed the reduced stock profile. HDMI 1 returned to normal PCM. All six monitored services retained their process IDs and the DSP reset count remained zero.
 
@@ -139,7 +147,7 @@ The least disruptive candidate is a resident driver with one check when it becom
 | Same live DTS stream, fresh rejection, stopped decoder, verified eARC route | Try one guarded selection and start. Allow LG to route it first. Reevaluate the identical output once only if it remains in the recognized fallback state. |
 | Signal lost, slot changed, user changed an output, unsupported receiver or ambiguous progress | Cancel. Avoid operating on the new stream or changing the user's selection. |
 
-Before enabling this automatically we need a reliable way for the TV to establish stream progress without a cooperative source. A retained HDMI codec name alone is insufficient. We also need to check concurrent LG changes, playback through a real cold start and resume, and visible continuity with a moving picture. This experiment leaves the ARC and Optical retry cases open.
+Before enabling this automatically we need a reliable way for the TV to establish stream progress without a cooperative source. A retained HDMI codec name alone is insufficient. We also need to check concurrent LG changes, audible recovery and playback through a real cold start and resume. This experiment leaves the ARC and Optical retry cases open.
 
 ## Recovery before taking a boot risk
 
