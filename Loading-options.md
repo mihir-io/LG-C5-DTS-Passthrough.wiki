@@ -199,6 +199,8 @@ See [Standby and wake](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/St
 
 The C5 returned to DTS over eARC on its own in four short standby checks. Each test began with a running driver and a verified HDMI input. The source kept transmitting while the TV was in standby. A network wake request brought the TV back. The supervisor observed the existing driver and LG's new decoder start without issuing another audio command.
 
+The later [automatic release and reload experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#automatic-shutdown-and-wake) tested the alternative. The owner unloaded during Active Standby, then a new owner loaded on wake. A continuing stream recovered in both tested modes. The delay from LG's rejection includes time spent waiting for the TV to finish waking.
+
 | Quick Start+ | DTS core | DTS-HD MA |
 | --- | --- | --- |
 | Off | Passed after 30.3 seconds in standby | Passed after 66.9 seconds in standby |

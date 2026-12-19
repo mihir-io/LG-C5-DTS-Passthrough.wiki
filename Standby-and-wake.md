@@ -1,5 +1,7 @@
 # DTS through standby and wake
 
+Two wake experiments answer different questions. The original runs below kept the driver loaded. In the [automatic shutdown trials](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#automatic-shutdown-and-wake), the TV removed the driver in standby and loaded it again on wake. It delivered DTS core 6.65 seconds after Active and DTS-HD MA 6.30 seconds after Active with a new driver each time.
+
 **The C5 restarted both DTS core and DTS-HD MA over eARC after short standby with Quick Start+ off and on.** In all four combinations the same source kept sending, the same Rust process and driver survived, and LG started the decoder again. No playback restart, input switch or decoder command was needed to recover after wake.
 
 The TV entered LG's **Active Standby**. The kernel recorded zero successful and zero failed suspends. These observations cover standby periods of about 30 to 67 seconds on firmware 33.31.69. A separate [overnight control with Quick Start+ off](#overnight-with-quick-start-off) produced a fresh boot.

@@ -1,8 +1,8 @@
 # Power-on and first-stream loading
 
-**Both loading modes passed on the C5.** The [recurring trials](#recurring-startup-after-a-clean-stop) covered two consecutive software restarts per policy after a controlled stop. The earlier [one-use event tests](#event-based-hardware-results) and [timed trials](#one-use-driver-startup) explain why the policy changed. Normal power-off still needs a separate test.
+**Both loading modes recovered after [automatic release in Active Standby](#automatic-shutdown-and-wake).** The C5 restored DTS core in power-on mode and DTS-HD MA in first-stream mode. The earlier [recurring trials](#recurring-startup-after-a-clean-stop) covered two software restarts per policy after a controlled stop. Overnight shutdown with a persistent installation is still an open question.
 
-[Hardware-tested revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9b586adad31c21755704d2ff4a832638e6de8183/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+[Launcher and test report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8d459c5db4492bd3a467ae1155fc2434a7f005d0/C5-core-offline/supervisor/LAUNCHER.md#automatic-shutdown-and-wake) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 ## Which option would I notice?
 
@@ -35,7 +35,9 @@ flowchart TD
     E -->|Interrupted| X[Next launch skips the driver]
     R -->|Controller lost| X
     R -->|Stop or disable| H[Wait for quiet audio and verify removal]
+    R -->|Recurring and settled Active Standby| H
     H -->|Recurring and clean stop| Y[Authorize one future attempt]
+    H -->|Acknowledged standby release| Y
     H -->|Trial or disable| F
 ```
 
@@ -233,7 +235,7 @@ Core had just 28 ms left at the second observation and 115 ms at final verificat
 * Quick Start+ was off. A 31-second Active Standby interval preserved both processes and the driver. The kernel suspend count stayed at zero. A fresh MA stream after wake reached the 192 kHz callback.
 * All temporary package files and launch permissions were removed. A stock restart and input selection restored all four HDMI profiles. Both configuration files, the cache and the startup script also matched the baseline. The HDMI source read its original profile and the TV passed stereo PCM at 48 kHz.
 
-The next integration question is whether a full shutdown reliably signals the owner while LG's audio graph can still be inspected. A deliberate stop with a quiet path and a short standby do not establish that. An unclean shutdown after insertion must leave the next fresh launch disabled.
+The later [standby trials](#automatic-shutdown-and-wake) established when LG's audio graph could still be inspected during Active Standby. Whether a full shutdown reliably gives the owner that opportunity remains open. An unclean shutdown before renewal must leave the next fresh launch disabled.
 
 The guard can prevent another attempt on a fresh launch when its durable record survives. It cannot recover a frozen kernel, guarantee that firmware has not already read the model, or prove that a resumed snapshot will run the guard again.
 
@@ -333,4 +335,86 @@ All four boots produced one accepted decoder Start each. The two core runs reach
 
 After each pair, Disable restored TrueHD and a fresh launcher invocation skipped activation. The final stock restart and input refresh restored all four EDIDs. Configuration files, cache and startup script matched baseline, stereo PCM passed and the temporary package was removed.
 
-**What remains open?** A normal remote-control power-off must give the owner enough notice to release the driver while the audio services still work. The controller initiated that step in these trials. If shutdown interrupts removal, the spent record blocks a fresh load.
+The controller initiated the clean stop in these trials. The next test removed that step.
+
+## Automatic shutdown and wake
+
+**Can a continuing DTS stream recover after the driver has been removed?** Yes, in the two Active Standby cases below. The launcher recognized shutdown from the C5's power and audio state. It retired the driver, renewed permission and waited for the TV to wake. A new owner loaded a new driver and the supervisor restarted only the affected decoder. Playback kept running at the source throughout the standby interval.
+
+| Mode | Source on HDMI 3 | LG standby interval | Permission renewed after entering standby | TV output after LG reported Active |
+| --- | --- | ---: | ---: | ---: |
+| Power-on | DTS core | 18.80 s | 5.88 s | 6.65 s, event 5 at 48 kHz |
+| First-stream | DTS-HD MA | 18.72 s | 5.89 s | 6.30 s, event 7 at 192 kHz |
+
+The test used bitstream input, Pass Through, eARC and Quick Start+ off. The startup job removed itself at entry. The test controller called LG's power service with the remote-key reason, then sent a network wake request. No one pressed a remote button. There was no Stop message to initiate unloading, no restart of the HDMI input service and no new permission issued from outside the TV. The host requested Disable later for cleanup.
+
+### How the handoff works
+
+```mermaid
+flowchart TD
+    P[Verified DTS playback] --> A{LG reports completed Active Standby?}
+    A -->|No| P
+    A -->|Yes| B{Stopped decoder slots and muted output stable?}
+    B -->|Busy or waking| P
+    B -->|Quiet for at least 2.1 s| C[Owner retires the driver and checks restoration]
+    C --> D{Release verified and controller acknowledges?}
+    D -->|No| E[Permission stays spent]
+    D -->|Yes| F[Renew permission and keep the stream identity in RAM]
+    F --> G{What happens next?}
+    G -->|Fresh boot| H[Start from durable permission and fresh input evidence]
+    G -->|Active Standby ends| I[Check current audio services and start a new owner]
+    I --> J{Same HDMI mode and new LG decoder request?}
+    J -->|Confirmed| K[Recheck identity and live packets, load and retry once]
+    J -->|Changed or uncertain| L[Discard old request and assess current input]
+```
+
+**The HDMI clock alone gives the wrong answer.** During standby the C5 may still report DTS at 48 kHz or DTS-HD at 192 kHz. The two decoder slots and physical output tell us whether audio processing has stopped. An open HDMI decoder must be stopped and muted. A never-opened second slot has no mute flag and must match the complete unbound signature. There must be an open HDMI slot. The return audio path must be muted, the optical output quiet and the driver identity and counters unchanged. A change, failed read or sampling gap over two seconds resets the quiet observation.
+
+The [owner](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8d459c5db4492bd3a467ae1155fc2434a7f005d0/C5-core-offline/supervisor/src/device/launcher.rs) checks the power and audio state again before release. It confirms restoration of the original gate, module absence and audio health. Only a live acknowledgement from the controller and an outstanding Run request let the owner renew a recurring permission. A process that dies before renewal leaves the spent record in place.
+
+### Why the first wake attempts failed
+
+1. An unused decoder had never been opened. Its mute flag read zero. The first check left the driver in place, and LG resumed playback with that same driver. That established continuity but left removal untested.
+2. After the monitor recognized this exact unused slot, it could unload. LG requested DTS again without announcing a new HDMI format. The reader rejected the sequence because LG also reported the return to idle PCM.
+3. The core trial passed after identifying those reports. MA exposed another variation. The driver printed the same stopped-slot report three times. Expecting one fixed sequence left the TV silent.
+4. The revised controller remembers the previously verified request and the boundaries of the active and released periods in RAM. The second MA trial reproduced all three messages and passed. The [reader](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8d459c5db4492bd3a467ae1155fc2434a7f005d0/C5-core-offline/supervisor/src/device/driver/late/local/continuity.rs) tolerates recognized idle messages in different orders and counts. A new owner independently reconstructs its own request.
+
+A resumed request must still have the same service generation, reader, input, decoder, codec and original HDMI mode. LG must have stopped the right decoder during the verified session, and a new decoder request and rejection must follow release. A gap, different source or conflicting operation prevents that retry. A genuinely new HDMI mode can establish a separate request.
+
+### Why wake took about nine seconds
+
+LG can try to start the decoder **before reporting that the TV is awake**. The first event below is the rejected Start. All times in this diagram are offsets from that event in the MA wake run.
+
+```mermaid
+flowchart LR
+    A[0.00 s<br/>LG rejects MA] --> B[2.69 s<br/>LG reports Active]
+    B --> C[3.20 s<br/>Wake checks pass]
+    C --> D[4.81 s<br/>Controller selects request]
+    D --> E[7.45 s<br/>New driver active]
+    E --> F[8.98 s<br/>192 kHz eARC]
+```
+
+| DTS-HD MA measurement | LG rejection to TV output |
+| --- | ---: |
+| [Earlier RAM listener](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram), TV awake | 4.49 s |
+| New launcher, first stream after stereo PCM, TV awake | 5.63 s |
+| Same launcher and source, wake after retirement | 8.98 s |
+
+The difference between the last two cases is 3.36 seconds. During wake, the launcher spent 3.20 seconds waiting for Active and a healthy audio path. It then took 1.61 seconds to select the request, 2.64 seconds to reach a new active driver and 1.53 seconds to confirm eARC. The equivalent core wake interval was 9.43 seconds from rejection. These are single measurements from silent streams. The test establishes C5 output timing. It cannot establish receiver lock or audible onset.
+
+### How far structured state can take us
+
+| Question | Current evidence | Limitation |
+| --- | --- | --- |
+| Is the TV awake and the HDMI route current? | LG power and service responses, decoder and output fields, packet counters, EDID and clock readings | Two different tracks can have identical current values. |
+| Was this stream verified before the owner released the driver? | A controller checkpoint in RAM, the owner acknowledgement and durable permission state | The stream checkpoint disappears on process exit. Permission alone cannot identify a track. |
+| Did LG reject this same stream? | The service's ordered mode, codec and failed Start events, checked against current state | A rejection can precede the launcher. A full history of these events has not been established in an LG database. |
+| Was routing accepted and the driver safely removed? | Driver counters, independent live checks, driver audit and restoration messages, LG's eARC callback | Required messages still depend on log retention. A structured driver report could cover more of this lifetime. |
+
+### Validation and remaining limits
+
+The power-on hardware pass preceded the final RAM checkpoint change. The final revision replayed the core transition in unit tests and passed the first-stream MA hardware run. The [test report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8d459c5db4492bd3a467ae1155fc2434a7f005d0/C5-core-offline/supervisor/LAUNCHER.md#automatic-shutdown-and-wake) identifies both binaries. Neither passing run recorded a DSP reset. The post-wake underflow counts stayed steady across the sampled interval. The counts could rise during the transition itself.
+
+LG Active Standby kept the controller alive. A [separate overnight control](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#overnight-with-quick-start-off) with Quick Start+ off produced a fresh boot. A permanent launcher would have to start again and verify permission and input from scratch. A true kernel suspend with RAM retained is a third case. The current event reader blocks late recovery for the rest of a boot that records a successful kernel suspend because it cannot safely compare the timestamps. Neither deep suspend nor overnight automatic renewal was demonstrated here.
+
+The original `TrueHD` setting, all four HDMI profiles, both configuration files, the menu cache and the Homebrew startup script matched baseline after cleanup. One short HDMI 1 selection cleared its cached profile. HDMI 3 returned to stock 48 kHz stereo PCM over eARC. No test installation remained.
