@@ -223,7 +223,7 @@ The least disruptive candidate is a resident driver with one check when it becom
 
 For a future installation, retaining `TrueHD+dts` while enabled would give LG the opportunity to advertise DTS before the driver loads. Explicit disable should restore the original owned setting. The RAM trials temporarily set the model through LG's flash-backed API and supplied a measured profile on one input. They did not prove the first EDID after cold startup or resume. A source that already selected PCM may stay on PCM.
 
-Both processes need an initial observation of the failure before it is 14 seconds old. The revised launcher can finish checking that same stream up to 18 seconds after the failure. An actual cold start can still miss the first observation. The first HDMI offer during boot or wake and late recovery over ARC or Optical still need separate validation. No boot job was installed.
+Both processes need an initial observation of the failure before it is 14 seconds old. The revised launcher can finish checking that same stream up to 18 seconds after the failure. An actual cold start can still miss the first observation. A [one-use timing job](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#real-homebrew-job-timing) measured startup on stock settings. The first HDMI offer during boot or wake and late recovery over ARC or Optical still need separate validation. No automatic driver job remains installed.
 
 ### A possible app setting
 
