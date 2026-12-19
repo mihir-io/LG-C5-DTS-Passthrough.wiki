@@ -38,7 +38,7 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 
 ## Where the project stands
 
-**The driver can recover a stream already in progress.** On the tested eARC path, LG initially rejected DTS. The Rust supervisor verified the rejected start on the TV and retried just the audio path. The source did not have to reopen the track. The observer saw no picture interruption in the controlled video tests. Two separate MA movie runs took **9.76 and 9.90 seconds** from rejection to a valid C5 output callback. [What late loading looks like](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#can-the-tv-make-the-decision-on-its-own)
+**The driver can recover a stream already in progress.** The Rust listener verified LG's failed start and retried just the audio path. The source kept playing. The latest silent trials measured **4.22 seconds for core and 4.49 seconds for MA** from rejection to confirmed eARC output. Each driver then handled the other format without reloading. Earlier video tests showed no visible interruption. [First-stream and resident timing comparison](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram)
 
 The [64-second standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) used LG-generated eARC profiles, one driver instance and a Rust controller with its command input closed. It completed both codec checks, returned to PCM and restored the original configuration. Its timer deliberately ended the test. The separate badge prototype and the direct ARC and Optical trials have different evidence.
 

@@ -54,7 +54,7 @@ On a fully booted C5 with no incoming audio, we inserted the driver in RAM. The 
 | Modify the boot image, initial filesystem, kernel or LG audio module | The driver could be present before user space. A mistake could prevent the TV reaching a usable recovery service. Firmware updates also change the code we depend on. | Excluded from this design. |
 | Move the native implementation from a DTS-capable generation | A native audio path could avoid this startup dependency. No matching set of donor components with demonstrated C5 compatibility has been established. A different kernel, DSP and service stack make a binary transplant hazardous. | Reference material for behavior only. |
 | Kernel trampoline or first-codec callback that requests a module | Something must install the trigger earlier. Loading synchronously while LG is handling an audio request can introduce waits and lock dependencies. Deferred work may miss that request. | No demonstrated advantage over preparing the resident driver once. |
-| User-space listener that loads on the first DTS signal | Avoids a driver load in sessions with no DTS. A listener sees the event after arrival. LG can reject the first request and suppress duplicate codec messages. | Needs explicit recovery. A listener does not solve the missed request by itself. |
+| User-space listener that loads on the first DTS signal | The listener waits through ordinary playback and verifies LG's first failed request. The same module stays available for subsequent DTS streams. | [Tested in RAM on eARC](#first-stream-listener-in-ram). An installed service still has to arm the listener at startup. |
 | Resident module with one recovery check | Verify whether an incoming DTS stream was already rejected. Recover only that stream. Leave healthy streams and later codec switches to LG. | [Local retry worked](#can-the-tv-make-the-decision-on-its-own) for core and a DTS-HD MA film. Boot and resume remain open. |
 
 ## How the source learns about DTS
@@ -232,7 +232,48 @@ A future management app could let the user choose when the service first loads t
 | At startup | The service can do its checks while the user is navigating menus. A source already playing DTS can still require the one-time retry. | A guarded background initializer waits for LG's audio objects. It must leave ordinary LG startup free to continue on failure. |
 | On first DTS playback | Boots with no DTS content avoid a module load. The first encoded stream may begin in silence while the worker loads and restores the audio path. | An HDMI listener must be ready early enough to recognize the failed request. The source still needs an appropriate DTS offer. |
 
-Two separate movie playbacks with the module absent took **9.76 and 9.90 seconds** from the failed start to the TV's output confirmation. The [resident test](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading) measured **1.60 seconds** from the first DTS-HD input observation to confirmation with the driver already present. The sources, starting events and diagnostics differed. These measurements do not predict a fixed time saving or acoustic delay. The next comparison should use the same source and track under both policies.
+The earlier movie measurements of **9.76 and 9.90 seconds** used a new process and the original retry timing. The [resident test](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading) measured **1.60 seconds** from the first DTS-HD input observation to confirmation with the driver already present. A later experiment repeated the same two silent clips in opposite orders to compare first and subsequent starts.
+
+### First-stream listener in RAM
+
+**The C5 recovered a first DTS core stream in 4.22 seconds and a first DTS-HD MA stream in 4.49 seconds.** Both results start at LG's rejection and end at the matching eARC output callback. The TV was already running. There was no HDMI service restart. No one listened for audible onset in these silent tests.
+
+```mermaid
+flowchart TD
+    A[Verified HDMI and eARC session] --> B{When to load?}
+    B -->|Power on| C[Wait for healthy audio objects]
+    B -->|First stream| D[Read HDMI status with driver absent]
+    D -->|PCM, Dolby or no clock| D
+    D -->|DTS or DTS-HD| E{Fresh matching LG rejection?}
+    C -->|Playback already started| E
+    C -->|Ready before playback| F[Guarded load before first request]
+    E -->|Yes| G[Audit and load, then retry audio once]
+    E -->|Uncertain| H[Skip the retry and reassess]
+    G --> I[Verify eARC and retain the driver]
+    F --> I
+    I --> J[Handle subsequent formats with the same driver]
+```
+
+The two hardware sessions used the same HDMI input and the same audio payload for each format. Each began with the module absent. Ordinary PCM preceded the first encoded stream. A second PCM interval separated the two encoded streams. Each confirmed format then ran for at least six seconds with advancing counters and no further underflow in the stable interval.
+
+| What the TV measured | DTS core | DTS-HD MA |
+|---|---:|---:|
+| Earlier resident trials, from LG rejection | 8.86–9.12 s | 9.01–9.08 s |
+| New listener, from LG rejection | **4.22 s** | **4.49 s** |
+| New listener, from first sampled HDMI input | 4.25 s | 4.51 s |
+| Already resident, from first sampled HDMI input | **1.53 s** | **1.68 s** |
+
+The last two rows use the same starting event. A resident driver avoids the failed request entirely. These observations favor loading at power-on when minimizing initial silence matters. Choosing first-stream loading would keep the module out of the kernel during sessions that only use other formats. A real boot also has to establish the receiver, EDID and services. The resident row measures playback after readiness.
+
+The listener observed the first rejection after 6.43 seconds in the core-first session and after 59.60 seconds in the MA-first session. The latter exceeded the earlier 52-second fixture limit. The current hardware fixture has a 96-second source deadline. The listener itself has a cancellation callback and a moving log window so it need not retain the entire boot history. A six-hour idle was exercised offline. An unattended day-long session remains open.
+
+**When the service starts late**, it can share the same recovery logic. A fresh process launched 0.19 seconds after a rejected MA start produced verified output in 4.59 seconds from launch, or 4.78 seconds from rejection. This tests a missed request on a running TV. It leaves the true cold-boot order unmeasured.
+
+**The largest savings came from scheduling.** Readiness acknowledgments and measured fallback state replaced blind delays. The supervisor checks actual packet movement while reading the route and checks both the receiver and the session from the same fresh observations. The independent owner still audits the image, reconstructs the stream identity and verifies driver registration. Compiler optimizations saved about 4 ms per full 2,249-decision replay with no consistent improvement to live read-only snapshots. The release keeps size optimization and overflow checks.
+
+**A previously unseen stock behavior appeared on HDMI 4.** Changing the model regenerated the unselected empty input's profile. Two initial attempts stopped before loading. The offline EDID generator reproduced that change byte for byte. The fixture accepts the measured change only while HDMI 4 is disconnected and still verifies its original EDID on release. No profile was sent directly to that port. A connected source there still needs a separate test.
+
+[Detailed timings, validation and compiler measurements](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/525b99b44a9a8b16db1146f1218b924e02770d45/C5-core-offline/supervisor/FIRST-STREAM.md) · [Rust listener](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/525b99b44a9a8b16db1146f1218b924e02770d45/C5-core-offline/supervisor/src/device/driver/late/local/first.rs)
 
 ## Recovery before taking a boot risk
 
