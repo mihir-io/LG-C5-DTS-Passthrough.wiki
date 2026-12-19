@@ -206,6 +206,17 @@ For a future installation, retaining `TrueHD+dts` while enabled would give LG th
 
 The current worker needs a recognizable failure less than 14 seconds old when it identifies the stream. A delayed startup can miss that window. Concurrent LG changes, driver failure, the first offer on a cold or waking TV and late recovery over ARC or Optical still need separate validation. No boot job was installed.
 
+### A possible app setting
+
+A future management app could let the user choose when the service first loads the module. Both policies would keep the module resident for the rest of that boot, verify ownership on resume and respect the same disable and rollback controls. Neither policy is installed.
+
+| Proposed choice | What the user would experience | What must run before the movie starts |
+|---|---|---|
+| At startup | The service can do its checks while the user is navigating menus. A source already playing DTS can still require the one-time retry. | A guarded background initializer waits for LG's audio objects. It must leave ordinary LG startup free to continue on failure. |
+| On first DTS playback | Boots with no DTS content avoid a module load. The first encoded stream may begin in silence while the worker loads and restores the audio path. | An HDMI listener must be ready early enough to recognize the failed request. The source still needs an appropriate DTS offer. |
+
+Two separate movie playbacks with the module absent took **9.76 and 9.90 seconds** from the failed start to the TV's output confirmation. The [resident test](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading) measured **1.60 seconds** from the first DTS-HD input observation to confirmation with the driver already present. The sources, starting events and diagnostics differed. These measurements do not predict a fixed time saving or acoustic delay. The next comparison should use the same source and track under both policies.
+
 ## Recovery before taking a boot risk
 
 * **One-use test permission.** Consume a single opt-in before attempting the early load. An interrupted first attempt should leave the next boot with the experiment disabled. Offline Rust tests cover the state transitions. This need not become a flash write on every ordinary boot.

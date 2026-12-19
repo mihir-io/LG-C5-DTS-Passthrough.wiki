@@ -1,5 +1,7 @@
 # Standalone eARC operation in RAM
 
+**Follow-up** · [40 minutes of resident playback after late loading](#resident-playback-after-late-loading)
+
 **One TV-side controller and one driver instance handled two separate encoded streams with a PCM interval in between.** LG supplied the source-facing EDIDs. The controller had standard input closed, made its own audio decisions, ended on its own timer and restored the measured baseline.
 
 This was a bounded test of local control. A workstation remained connected for logging and supplied the equivalent of a user operating a remote and a player. There was no boot installation, indefinite service or integrated badge publisher.
@@ -79,6 +81,37 @@ The deliberate stop is a successful result. A production service would not expir
 The first active attempt hit a retry-timer underflow during an input change. The model and driver recovered but a guarded refresh and input selection were needed to clear stale profiles. A subsequent attempt stopped after the kernel log rolled past a previous callback. [Both failures and their corrections](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery) informed the successful build.
 
 LG's display driver also logged vertical blank wait timeouts during some switches, including a run with the audio driver absent. The kernel warning flag remained set for that boot. The first eARC negotiation populated an initially empty regular ARC fallback label with `AC3`. These runtime observations distinguish the final **session** comparison from a claim that every volatile value equaled the very first observation of the day. The active eARC capabilities and saved preferences recovered.
+
+## Resident playback after late loading
+
+The [late-loading experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#can-the-tv-make-the-decision-on-its-own) and the long-running Rust supervisor now share an engine. A follow-up on firmware 33.31.69 kept **one driver instance** for 20 minutes of DTS core, a short PCM transition and 20 minutes of DTS-HD MA on eARC. The test supplied a measured profile on HDMI 3 to start the stream before loading the driver. This differs from the earlier trial in which LG generated the profiles.
+
+```mermaid
+flowchart LR
+    A["DTS already arriving"] --> B["LG rejects first start"]
+    B --> C["Load once and retry audio"]
+    C --> D["20 min DTS core"]
+    D --> E["Short PCM interval"]
+    E --> F["LG acquires DTS-HD"]
+    F --> G["20 min DTS-HD MA"]
+    G --> H["Release and restore"]
+```
+
+| Measurement | Core | Master Audio |
+|---|---:|---:|
+| Counted after lock | 1,200.195 s | 1,200.319 s |
+| Output carrier | 48 kHz | 192 kHz |
+| Timed samples | 3,292 | 3,292 |
+| Underflow counter | 10,240 → 10,240 | 10,670 → 10,670 |
+| Source clock observations | 1,616 | 1,605 |
+
+Every timed observation required active passthrough and the same unmuted decoder. The underflow counter advanced during the intentional break between tracks. Neither timed interval saw an increase. The controller also took 88,140 fast samples across the full session. Its sampled resident memory stayed between 916 and 948 KiB. Its own CPU time averaged 4.83% of one core with instrumentation active, excluding child processes.
+
+Core required one audio retry. The C5 acknowledged output 9.081 seconds after LG's rejection. The resident driver then handled MA through ordinary playback. The interval from the first observed DTS-HD input to confirmed output was 1.602 seconds. The two measurements start at different events and cannot isolate the cost of loading the driver. The source verified the MA extension and both tracks carried low-level chirps. Receiver audibility was outside the automated check.
+
+**Cleanup had a separate source issue.** After both intervals finished, the module unloaded and the original model and profiles returned. The final automatic PCM assertion failed because the original input's player had gone to sleep. Waking it and generating menu audio produced normal 48 kHz PCM. A second check confirmed both configuration database hashes, the saved cache, `TrueHD`, all four input profiles, zero DSP resets and no restarts of the six monitored services. No boot job or test files remained on the TV.
+
+Read the [test method and full results](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/24439211920cd4e902067052665fb8030fa43845/C5-core-offline/supervisor/ENDURANCE.md) or the [resident monitor](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/a31b792b437eb491053bf9a53bc488238258e289/C5-core-offline/supervisor/src/device/driver/late/local/endurance.rs). The test used repeated short audio samples on a black surface. Extended movie playback and operation across power states remain open.
 
 ## Where the scope ends
 
