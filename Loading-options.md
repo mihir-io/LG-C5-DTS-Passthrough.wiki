@@ -50,7 +50,7 @@ On a fully booted C5 with no incoming audio, we inserted the driver in RAM. The 
 | systemd service before the HDMI services | The full supervisor asks those services for the model, route and receiver. Ordering them after this same supervisor produced a dependency cycle in both verifiers. | Reject this ordering for the current supervisor. |
 | Split systemd startup | A small early job checks the firmware and audio hardware and completes driver preparation. The later Rust supervisor queries LG and manages routing. Both systemd verifiers accepted an inert model of this order. | Promising if a reversible entry in the initial boot transaction and independent recovery can be proven. No such installation has been tested. |
 | Start after the kernel audio driver, firmware helper or device event | These can signal availability. They cannot alone prove that the restored audio objects are ready. The recorded udev startup was already later than HDMI integration. | Use as readiness evidence with bounded checks. Do not delay normal LG startup indefinitely. |
-| Include the load in snapshot preparation or a resume hook | A restored snapshot can precede ordinary launch logic. Driver state, DSP state and receiver capabilities may have changed while asleep. | Unproven. Check cold boot, standby, Quick Start and full power loss separately. Never assume a previous instance survived. |
+| Include the load in snapshot preparation or a resume hook | A restored snapshot can precede ordinary launch logic. Driver state, DSP state and receiver capabilities may have changed while asleep. | The driver survived [short active standby](#what-happens-on-wake) with Quick Start+ off and on. Deep suspend, snapshot restoration and cold startup with the driver remain separate questions. |
 | Modify the boot image, initial filesystem, kernel or LG audio module | The driver could be present before user space. A mistake could prevent the TV reaching a usable recovery service. Firmware updates also change the code we depend on. | Excluded from this design. |
 | Move the native implementation from a DTS-capable generation | A native audio path could avoid this startup dependency. No matching set of donor components with demonstrated C5 compatibility has been established. A different kernel, DSP and service stack make a binary transplant hazardous. | Reference material for behavior only. |
 | Kernel trampoline or first-codec callback that requests a module | Something must install the trigger earlier. Loading synchronously while LG is handling an audio request can introduce waits and lock dependencies. Deferred work may miss that request. | No demonstrated advantage over preparing the resident driver once. |
@@ -190,6 +190,21 @@ The film player stayed in playback with an active DTS-HD track. Video presentati
 The lab stops the stream and unloads the module at the end. A first attempt at cleanup caught LG starting the decoder again about 250 ms after stopping it. The guard now checks for a stable idle interval before release. In another run the idle player left an anomalous PCM rate. A menu sound established normal 48 kHz PCM. The final trials verified the original `TrueHD` model, all four profiles, the configuration databases and cache. The driver and temporary processes were gone, with no DSP reset or restart of the six observed services.
 
 [Standalone implementation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/e781571c0118b6bfb38505de33e7daef63debb36/C5-core-offline/supervisor/src/device/driver/late/local.rs) · [Detailed tests and limitations](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/e781571c0118b6bfb38505de33e7daef63debb36/C5-core-offline/supervisor/DECODER-RETRY.md#standalone-recovery-on-a-running-tv)
+
+### What happens on wake?
+
+The C5 returned to DTS over eARC on its own in four short standby checks. Each test began with a running driver and a verified HDMI input. The source kept transmitting while the TV was in standby. A network wake request brought the TV back. The supervisor observed the existing driver and LG's new decoder start without issuing another audio command.
+
+| Quick Start+ | DTS core | DTS-HD MA |
+| --- | --- | --- |
+| Off | Passed after 30.3 seconds in standby | Passed after 66.9 seconds in standby |
+| On | Passed after 30.5 seconds in standby | Passed after 66.8 seconds in standby |
+
+Both options produced LG's **Active Standby**. The same supervisor process, driver instance and HDMI services survived each cycle. The input clock advanced throughout. Each wake required fresh evidence of a matching decoder and eARC output, event 5 for core or event 7 for MA. The silent test signals do not establish audible wake latency.
+
+The first longer MA run also exposed a teardown race. Two PCM route callbacks occurred near module removal. The kernel confirmed removal, but the original guard could not verify its expected message sequence. The revised test waits for the decoder and counters to settle together. The repeat passed the strict cleanup check. [Test procedure, timing and limitations](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/984e34eb4e03571957156f38803c22a1ac5d42fe/C5-core-offline/supervisor/STANDBY.md)
+
+The kernel recorded zero suspend cycles. The test therefore establishes short active standby only. After a longer sleep, a fresh boot, or power loss, check the actual driver identity and receiver again before deciding whether a new load is needed.
 
 ## What this changes for standalone operation
 
