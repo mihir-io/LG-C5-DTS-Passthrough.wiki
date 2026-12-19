@@ -2,7 +2,7 @@
 
 **The current driver already finds the audio functions at load time.** The open question is whether those functions still do what the driver expects on another build. A single control app could serve multiple verified combinations of firmware and hardware. Only one combination has been through the experiments described here.
 
-The [reference revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/README.md) predates the [Rust installation and removal backend](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal). That backend now has an offline-tested setup path and an optional compatibility report. A webOS app package and qualification of a second firmware build remain future work.
+The [webOS package](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/0bc1785d4a1cabcc7abb0e060981e888dc5ef1d8/C5-core-offline/webos/README.md) now includes the control panel, native service, Rust supervisor and C driver. The reference TV passed the initial compatibility check. See [installation and removal](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal) for the verified steps. A second firmware build has yet to qualify.
 
 ## What happens when an address moves?
 
@@ -26,17 +26,18 @@ The [stock decoder experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough
 
 A build with native admission, compressed routing and correct output status would be a different case. The first test on such a build should be stock playback. If it already passes, omit the driver. A supported LG interface covering the same operations would also be preferable. No such substitute was demonstrated in this work.
 
-## Proposed package layout
+## Package layout and scope
 
 LG's [webOS app guide](https://webostv.developer.lge.com/develop/getting-started/build-your-first-web-app) describes the IPK application format. [Homebrew Channel](https://www.webosbrew.org/) is a possible distribution surface for owners of already compatible, appropriately configured TVs. Packaging the interface does not grant the privileges needed by the audio component. The current experiment depends on privileged system access. It has no demonstrated path through an ordinary TV app alone.
 
 | Component | Job | When disabled or unsupported |
 |---|---|---|
-| One webOS control panel | Show detected build, active route, compatibility result, last failure and restore status. Offer Check, Enable, Disable and Restore. | Remain useful for reading the result and recovering the prior configuration. |
+| webOS control panel | Show firmware, support eligibility, sound checklist and restore status. | Offer a local support report and access to existing recovery information. |
+| Native service | Check the calling app and map fixed methods to controller actions. | Explain the permission request without starting the audio driver. |
 | Rust service and independent guard | Validate the environment, own the current session, track the route and restore only owned changes. | No experimental audio load on an unknown build. Keep recovery separate from enabling. |
 | Versioned compatibility profiles | Associate verified build identities with a tested module, service interfaces and approved features. | Explain the first mismatch. Never pick the numerically closest version. |
 | C audio module for a tested kernel family | Handle the private driver interactions and output events. Reuse the same image where qualification permits. | Remain absent if any required check fails. |
-| Optional HDMI information integration | Map a verified incoming format to the installed LG panel. | Preserve stock UI when the panel or assets change. Audio should work with the badge feature off. |
+| Separate HDMI information experiment | Map a verified incoming format to the installed LG panel. | This prototype is excluded from the current package. |
 
 A compatibility profile would describe **software and verified features**, not a static copy of a household's EDIDs. A receiver replaced next week and a firmware update next week pose different problems. The supervisor can re-read receiver capability and the selected input. A new kernel requires a new compatibility decision.
 
@@ -44,7 +45,7 @@ A compatibility profile would describe **software and verified features**, not a
 
 1. **Start with inspection.** Compare the installed software with a trusted release manifest. Report an unknown build before changing the model, refreshing EDIDs or attempting an audio load.
 2. **Distinguish preference from state.** “The owner wants DTS” and “this boot has a functioning DTS path” are separate facts. An old preference cannot certify a new OS.
-3. **Handle a leftover model value.** A previously enabled TV may still advertise DTS through a saved `TrueHD+dts` value even if the driver never loaded. Record the original value and ownership before the first change. Restore only through a verified configuration interface when ownership and the current value agree. If the new OS cannot be checked, report the mismatch and leave an explicit recovery path. Never replace the entire settings file.
+3. **Handle a leftover model value.** A previously enabled TV may still advertise DTS through a saved `TrueHD+dts` value even if the driver never loaded. Record the original value and ownership before the first change. With a verified receipt and a compatible build, restore the recorded value through the configuration interface even if that field has changed again. If the new OS cannot be checked, report the mismatch and leave an explicit recovery path. Never replace the entire settings file.
 4. **Require evidence for reactivation.** On a verified build, check the current audio route and peer capabilities again. Begin with a bounded session. Preserve an independent way to stop, unload and check the original profiles.
 5. **Uninstall only after cleanup.** Verify the old setting, driver absence, ordinary PCM and source-facing profiles. A panel that disappears while leaving an unsupported audio offer behind would be a failed uninstall.
 

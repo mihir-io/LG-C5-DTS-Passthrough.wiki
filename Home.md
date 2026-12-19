@@ -1,6 +1,6 @@
 # LG C5 HDMI audio field guide
 
-**[Installation and removal](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal)** now covers the Rust backend, the original HDMI setting, and how a reinstalled app can finish cleanup. This work passed offline tests. The TV interface and installable app are still in development.
+**[DTS Passthrough for webOS](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal)** is now packaged. The C5 ran the app, authorized its local service and passed the compatibility check. The [TV sound checklist](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal#tv-sound-checklist) reads seven preferences and checks the receiver link separately. Installing the audio software and enabling it are separate steps still awaiting on-TV validation.
 
 **[Automatic shutdown and wake](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#automatic-shutdown-and-wake)** passed in LG Active Standby. The C5 removed the driver, renewed permission and recovered the continuing stream after wake. Power-on restored DTS core and first-stream restored DTS-HD MA. The [timing breakdown](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#why-wake-took-about-nine-seconds) shows why recovery took longer than an ordinary track start.
 

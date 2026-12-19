@@ -1,6 +1,6 @@
 # Power-on and first-stream loading
 
-**[Current development build](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/ba422d572d082f46c1a4c4ddd0f91319fe3cfa19/C5-core-offline/supervisor/MANAGEMENT.md)** uses event-based checks by default for both policies. The new [installation and removal flow](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal) has been tested offline. The measurements below come from earlier temporary startup jobs on the C5.
+**[The development package](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/0bc1785d4a1cabcc7abb0e060981e888dc5ef1d8/C5-core-offline/webos/README.md)** offers both event-based policies in Startup. The C5 has run the interface and compatibility check. [Installing and enabling the managed audio software](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Installation-and-removal) still needs hardware validation. The measurements below come from earlier temporary jobs.
 
 **Both loading modes recovered after [automatic release in Active Standby](#automatic-shutdown-and-wake).** The C5 restored DTS core in power-on mode and DTS-HD MA in first-stream mode. The earlier [recurring trials](#recurring-startup-after-a-clean-stop) covered two software restarts per policy after a controlled stop. Overnight shutdown with a persistent installation is still an open question.
 
