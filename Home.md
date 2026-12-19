@@ -1,6 +1,6 @@
 # LG C5 HDMI audio field guide
 
-**[Power-on and first-stream loading](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher)** covers four delayed DTS recoveries on a running C5, the independent guard and [three stock restarts with a one-use timing job](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#real-homebrew-job-timing).
+**[Power-on and first-stream loading](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher)** now covers [the actual driver starting at boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher#one-use-driver-startup), an interrupted launch, a later first stream, Active Standby and removal. Both formats reached eARC. The smallest remaining timing margin was 28 ms.
 
 **Can the C5 forward a DTS bitstream that its stock software refuses?** Yes, on the tested firmware. With temporary changes, the receiver identified DTS core and DTS-HD Master Audio over eARC. DTS core also played over regular ARC and Optical. The C5 could forward a compressed stream even when its own HDMI information panel had no name for it.
 
@@ -48,6 +48,6 @@ The [40-minute resident trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough
 
 The [overnight stock control](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#overnight-with-quick-start-off) produced a new boot after about six hours with Quick Start+ off. The original process and RAM marker were gone. The earlier [power-loss trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) covered a completed model save with no module loaded. No permanent launcher was installed in either test.
 
-Open questions include extended movie playback, deep suspend, startup with a working launcher, the first EDID a source reads during a route change and recovery when a driver is unavailable.
+Open questions include extended movie playback, deep suspend, reliable recurring startup and shutdown, the first EDID a source reads during a route change and recovery when a driver is unavailable.
 
 **Reading convention.** “Observed” describes hardware or file readback. “Heard” and “displayed” describe human observations. “Replayed” means a controlled offline test. “Proposed” describes an unimplemented design. [How to interpret the evidence](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary)

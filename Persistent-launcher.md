@@ -1,8 +1,8 @@
 # Power-on and first-stream loading
 
-**Both loading options recovered DTS core and DTS-HD MA in [delayed starts on a running C5](#delayed-starts-on-a-running-c5).** We also compared [stock startup](#real-homebrew-job-timing) with [two restarts with DTS enabled in the model](#startup-with-dts-enabled-in-the-model). The C5 requested a decoder for both formats only in the latter tests.
+**Both policies have activated the driver at startup on the C5.** [One-use jobs](#one-use-driver-startup) recovered a source already sending core or MA, and a later first stream. Startup remains sensitive to scheduling. A recurring installation has not been validated.
 
-[Implementation and validation report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/d1776c808874c807b7ab7282eb0876411d851464/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+[Hardware-tested revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/e46335702d97efc12b36b93b9042cd5e42333c82/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 ## Which option would I notice?
 
@@ -180,11 +180,59 @@ On the second restart the source already had the full DTS profile and read the s
 
 Restoring the model alone still left two inputs advertising DTS. A stock restart with an empty startup directory and input selection restored all four profiles, including the one seen independently by the source. Stereo PCM, both configuration files, the HDMI cache and the startup script matched the original state.
 
-## What a real boot must establish
+## One-use driver startup
 
-1. Measure the actual controller and owner during startup. Determine which rejection they can still verify when LG publishes the final profile.
-2. Verify that a second launcher invocation skips a spent permission. The timing observer only tested its own removal. Then test guarded driver startup with ordinary audio and with a source already sending DTS.
-3. Check whether normal shutdown gives the guard time to retire the driver while the audio graph is still observable. Without a clean stop after loading, recurring mode stays off on the next fresh start.
-4. Verify disable, the original `TrueHD` field, actual HDMI readback and ordinary audio. A restored setting and the EDID already cached by a source can differ.
+Each job removed its own startup entry before launching two Rust processes. The controller and the owner separately identified the active HDMI input, the LG service, decoder, signal and eARC path. The controller observed HDMI while staging the verified RAM copy. If the owner already saw a rejected start, it could read its own candidate while the controller checked the same stream. A match still required live verification before any claim.
+
+### What changed on the TV during boot
+
+With driver insertion disabled the two processes watched a profile change invalidate a core request. Both chose the replacement request at 34.678 s and finished checking it at 38.152 s. Neither spent a permission. On a different boot the kernel had already discarded the start of the 18-second log history used by the first prototype. The revised reader required coverage of every eligible start, plus the interval needed to pair LG's unsupported-codec and failed-start events.
+
+On the first active attempt the audit found a decoder and a single renderer. LG had never created the other renderer. This was different from the fully initialized graph recorded during earlier playback. The diagnostic exited and the guard restored the original model. The revised check requires explicit confirmation of the absent renderer, its closed decoder, both hardware start flags clear, the matching renderer present, and the expected output and clock. A missing log line alone cannot qualify.
+
+| Verified failed request | Renderer pipeline flag | PCM bypass |
+| --- | ---: | ---: |
+| DTS core | 1 | 0 |
+| DTS-HD MA | 0 | 0 |
+
+The launcher reads these flags after identifying the codec independently. The table describes the single-renderer configuration seen on this firmware. It cannot identify arbitrary streams.
+
+### When did the output return?
+
+All times below use the TV clock. The source ran continuously through each recovery. The output column records the TV's callback after an accepted event and a matching non-PCM eARC format change. The receiver was muted. Audible onset and receiver lock were outside this measurement.
+
+| Input and policy | LG rejected | Driver active | eARC output | From rejection |
+| --- | ---: | ---: | ---: | ---: |
+| Core at boot, first stream | 18.676 s | 36.697 s | 38.312 s | 19.636 s |
+| MA at boot, power-on | 19.029 s | 36.744 s | 38.411 s | 19.382 s |
+| Core after PCM, first stream | 71.803 s | 76.029 s | 77.440 s | 5.638 s |
+
+```mermaid
+flowchart LR
+    A[18.676 s<br/>LG rejects core] --> B[32.523 s<br/>First observation]
+    B --> C[32.647 s<br/>Second observation]
+    C --> D[34.466 s<br/>One claim]
+    D --> E[36.561 s<br/>Final verification]
+    E --> F[38.312 s<br/>48 kHz eARC]
+```
+
+The first-stream listener stayed unloaded during earlier PCM. After core recovered, MA followed at 114.622 s with the same module identity. In separate PCM power-on trials the driver was resident by 36.55 s and subsequent core and MA each produced the expected output event. The TV can still show an unsupported-audio notification before recovery.
+
+The procfs channel summary stayed at zero during some verified compressed outputs. The decisive evidence was the matched decoder and accepted event, then LG's format setter and channel callback. Core used event 5 and two transport slots at 48 kHz. MA used event 7 and eight slots at 192 kHz. Neither count gives the number of speakers in the program.
+
+### Why a successful run can still be fragile
+
+The tested revision required both processes to observe the failure before 14 seconds of age, final verification before 18 seconds and a still-valid log pair at each retry step within 22 seconds. These were supervisor checks. An HDMI source could start a new stream hours later. The initial clock started at LG's failed Start for that stream.
+
+Core had just 28 ms left at the second observation and 115 ms at final verification. MA had 364 ms and 428 ms respectively. An earlier attempt missed the second observation and stayed silent until a new request. A stronger design would use uninterrupted evidence for the same service, HDMI link and decoder instead of relying on boot speed. Independent process and hardware timeouts still serve a separate purpose.
+
+### Disable, interruption and standby
+
+* An intentional exit immediately after claiming, before insertion, left a spent permission. The next invocation skipped loading and restored the original setting. This was a process interruption with a completed write.
+* A Disable request during MA left the driver active. Stable PCM allowed clean retirement and restoration of `TrueHD`.
+* Quick Start+ was off. A 31-second Active Standby interval preserved both processes and the driver. The kernel suspend count stayed at zero. A fresh MA stream after wake reached the 192 kHz callback.
+* All temporary package files and launch permissions were removed. A stock restart and input selection restored all four HDMI profiles. Both configuration files, the cache and the startup script also matched the baseline. The HDMI source read its original profile and the TV passed stereo PCM at 48 kHz.
+
+The next integration question is whether a full shutdown reliably signals the owner while LG's audio graph can still be inspected. A deliberate stop with a quiet path and a short standby do not establish that. An unclean shutdown after insertion must leave the next fresh launch disabled.
 
 The guard can prevent another attempt on a fresh launch when its durable record survives. It cannot recover a frozen kernel, guarantee that firmware has not already read the model, or prove that a resumed snapshot will run the guard again.
