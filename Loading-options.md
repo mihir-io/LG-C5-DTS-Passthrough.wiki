@@ -4,6 +4,8 @@ There are two races at power on. **The source chooses its audio format from the 
 
 This page tracks the options considered for the OLED77C5PUA on firmware 33.31.69. It separates observations on a running set, offline results and designs that have never run at boot. No automatic boot loader has been installed.
 
+**A running C5 can recover a missed decoder start without restarting `extinput-integration`.** We observed this on eARC with both DTS core and DTS-HD Master Audio. The source was already transmitting DTS. If the source chose PCM because of an earlier HDMI offer, the same procedure has no DTS stream to recover. [Jump to the hardware evidence](#hardware-evidence)
+
 ```mermaid
 flowchart TD
     A[Source reads HDMI capabilities] --> B{Source sends DTS?}
@@ -53,7 +55,7 @@ On a fully booted C5 with no incoming audio, we inserted the driver in RAM. The 
 | Move the native implementation from a DTS-capable generation | A native audio path could avoid this startup dependency. No matching set of donor components with demonstrated C5 compatibility has been established. A different kernel, DSP and service stack make a binary transplant hazardous. | Reference material for behavior only. |
 | Kernel trampoline or first-codec callback that requests a module | Something must install the trigger earlier. Loading synchronously while LG is handling an audio request can introduce waits and lock dependencies. Deferred work may miss that request. | No demonstrated advantage over preparing the resident driver once. |
 | User-space listener that loads on the first DTS signal | Avoids a driver load in sessions with no DTS. A listener sees the event after arrival. LG can reject the first request and suppress duplicate codec messages. | Needs explicit recovery. A listener does not solve the missed request by itself. |
-| Resident module with one recovery check after loading | Verify whether an incoming DTS stream was already rejected. Recover only that stream. Leave healthy streams and later codec switches to LG. | Current investigation. See the hardware section below. |
+| Resident module with one recovery check after loading | Verify whether an incoming DTS stream was already rejected. Recover only that stream. Leave healthy streams and later codec switches to LG. | Recovered both test streams on a running C5. The lab still used external confirmation of source progress. |
 
 ## How the source learns about DTS
 
@@ -75,13 +77,69 @@ These choices affect what the source sends, independently of when the module loa
 
 Restarting `extinput-integration` can make LG rebuild more than the decoder. Doing it at every power-on would disrupt ordinary viewing even if the source never sends DTS. Waiting until the first DTS title would move that disruption into playback. Repeating it on stream changes risks interruptions during seeking, menus and track changes. The project has also observed loss of other HDMI audio during earlier service and profile experiments. Those observations do not isolate a single cause.
 
-A narrower recovery would keep the video, HDMI connection and EDID in place. The controller's ordinary `changeCodec` action targets its audio decoder. The installed service declarations expose no confirmed external entry for that action. A raw Start can be skipped by a stale service state or refused because the kernel cleared its codec selection. The offline replay recovered with selection, start and a later output evaluation. [Offline decoder experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/f33693c5f63951108e489733a41c6ee59461dcb5/C5-core-offline/supervisor/DECODER-RETRY.md)
+The controller's ordinary `changeCodec` action targets its audio decoder. The installed service declarations expose no confirmed external entry for that action. A raw Start can be skipped by a stale service state or refused because the kernel cleared its codec selection. In the [offline decoder experiment](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/f33693c5f63951108e489733a41c6ee59461dcb5/C5-core-offline/supervisor/DECODER-RETRY.md), selecting the codec and starting the decoder succeeded in 16 of 16 combinations but restored compressed bypass in zero. Evaluating the output **after** the decoder started restored bypass in all 16. Reversing that order failed.
 
 A source restart, input reselection, audio-format transition or a per-port renegotiation can produce another event. These are useful controls during diagnosis. A test that reopens the source cannot demonstrate recovery of the original uninterrupted stream.
 
 ### Hardware evidence
 
-The [standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) established playback with the driver already present. The separate late-loading experiment requires a recorded rejection, the same source process still advancing, an unchanged HDMI service, a verified output and a return to ordinary PCM. A decoder flag or codec badge by itself is insufficient.
+The [standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) established playback with the driver already present. This trial deliberately reversed the order. We selected HDMI 3, established stock PCM and temporarily set the effective LG model to `TrueHD+dts`. The stock EDID on the selected input remained unchanged and still omitted DTS. A controlled source supplied each verified silent stream anyway. This let us isolate a rejected codec request from the question of which format a player would normally choose.
+
+For each format the C5 first rejected the codec and failed to start decoder 0. The controlled source kept the same process and continued writing the same stream through the entire recovery. The test checked 19 source samples and obtained six fresh progress confirmations per format. The TV also required the correct HDMI clock and signal, the same decoder and service identities, a known receiver, the same output and a recent matching rejection.
+
+```mermaid
+sequenceDiagram
+    participant S as HDMI source
+    participant L as LG HDMI service
+    participant A as Audio decoder
+    participant R as Rust test guard
+    participant E as eARC output
+    S->>L: Continuous DTS or DTS-HD MA
+    L->>A: Select codec and start
+    A-->>L: Unsupported codec, start failed
+    R->>R: Confirm rejected stream and load driver
+    Note over A,E: Decoder still stopped, output still PCM
+    R->>A: Select the same codec and start once
+    A-->>R: Running but muted
+    Note over A,E: No automatic bypass match in the observation window
+    R->>E: Reapply the unchanged audio output selection once
+    A->>E: DSP bypass of the compressed stream
+    E-->>R: Matching non-PCM status and output callback
+    S-->>R: Original stream still progressing
+```
+
+| Observation | DTS core | DTS-HD Master Audio |
+|---|---|---|
+| Rejected decoder request | 48 | 51 |
+| 810 ms after driver readiness | Stopped and muted | Stopped and muted |
+| 1.25 s after selecting and starting | Running, muted, PCM route | Running, muted, PCM route |
+| After reevaluating the same output | DSP bypass `dts`, event 5 | DSP bypass `dts_hd_ma`, event 7 |
+| eARC non-PCM carrier | 48 kHz, two transport channels | 192 kHz, eight transport channels |
+| Rejection to eARC callback | 6.24 s | 6.45 s |
+| Bypass match to eARC callback | 34.5 ms | 110.1 ms |
+
+**Why the third step matters.** The DSP recognized the codec on its main audio path after Start. The output was still using PCM. Reapplying the current eARC selector let the output evaluate the now-running decoder. In both trials the DSP then reported the compressed bypass path, the decoder was unmuted and the TV reported Pass Through. The menu setting stayed the same. We issued no explicit unmute and did not toggle eARC.
+
+The long intervals include the preliminary diagnostic, two deliberate observation periods and repeated source checks. The short intervals begin when bypass already matched. Neither interval is a prediction of normal startup time or a lip-sync measurement. Underflow counters rose by 12 for core and four for HD around the transition, then held steady through eight checks. Both streams retained the ambiguous decoder field `CurCodec=UNKNOWN`.
+
+**What a viewer might notice.** We switched inputs to set up and leave the experiment. Each recovery itself stayed on HDMI 3 with the same EDID, HDMI service and source. Neither end logged a video reset tied to the recovery. A periodic HDMI warning continued after testing. The display was blanked, so there is no visual verification of uninterrupted frames. The samples were silent and the receiver was muted. These results establish C5 output behavior. Receiver lock time and the first audible sample remain unmeasured for late loading.
+
+Each stream returned to PCM before the temporary driver was removed. An independent guard restored `TrueHD` after the second run. Both configuration databases and the saved EDID cache matched their original hashes. HDMI 3 had LG's full stock profile after selection, where an earlier idle capture showed the reduced stock profile. HDMI 1 returned to normal PCM. All six monitored services retained their process IDs and the DSP reset count remained zero.
+
+[Hardware report and measurements](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/efe6f197e531fb0e2a3681af520547ce902ac270/C5-core-offline/supervisor/DECODER-RETRY.md) · [Guard and tests](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/efe6f197e531fb0e2a3681af520547ce902ac270/C5-core-offline/supervisor/src/device/driver/late.rs)
+
+## What this changes for standalone operation
+
+The least disruptive candidate is a resident driver with one check when it becomes ready. This check would address an already missed request. It would leave ordinary playback transitions with LG. No repeated service restart is required by the tested sequence.
+
+| State at readiness | Proposed behavior |
+|---|---|
+| No active audio, PCM or Dolby | Leave playback alone. A player may need to reopen the track if it chose another format. |
+| DTS already routed correctly | Make no requests. |
+| Same live DTS stream, fresh rejection, stopped decoder, verified eARC route | Try one guarded selection and start. Allow LG to route it first. Reevaluate the identical output once only if it remains in the recognized fallback state. |
+| Signal lost, slot changed, user changed an output, unsupported receiver or ambiguous progress | Cancel. Avoid operating on the new stream or changing the user's selection. |
+
+Before enabling this automatically we need a reliable way for the TV to establish stream progress without a cooperative source. A retained HDMI codec name alone is insufficient. We also need to check concurrent LG changes, playback through a real cold start and resume, and visible continuity with a moving picture. This experiment leaves the ARC and Optical retry cases open.
 
 ## Recovery before taking a boot risk
 
