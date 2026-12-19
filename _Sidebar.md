@@ -21,6 +21,7 @@
 - [Supervision and recovery](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Supervisor-and-recovery)
 - [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot)
 - [When to load the driver](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options)
+- [Persistent Rust launcher](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher)
 - [Standby and wake](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 - [Standalone trial in RAM](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial)
 - [Packaging and firmware compatibility](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility)

@@ -1,5 +1,7 @@
 # When can the C5 load DTS support?
 
+The [persistent Rust launcher](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) now implements both loading preferences and a separate boot guard. Its new tests ran on a Linux builder and under ARM emulation. This page records the earlier on-TV evidence behind those decisions.
+
 There are two races at power on. **The source chooses its audio format from the HDMI capabilities it reads. LG then tries to start a decoder for the signal it receives.** Winning either race alone can still leave a movie playing in stereo or with no sound.
 
 This page tracks the options considered for the OLED77C5PUA on firmware 33.31.69. It separates observations on a running set, offline results and designs that have never run at boot. No automatic boot loader has been installed.
