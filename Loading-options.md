@@ -128,13 +128,27 @@ The long intervals include the preliminary diagnostic, two deliberate observatio
 
 An initial attempt stopped early when two source readings reported the same write count. The guard restored the original setting. The external controller then sampled more often within the same deadline and still required fresh progress before each action. The C5 software stayed the same.
 
-During the completed repeat, the source rendered all 2,219 decoded frames in 46.24 seconds. Both formats reached the correct DSP bypass and eARC callback. All four HDMI profiles returned identical hashes, the HDMI service stayed up and no DSP reset occurred. This provides a viewer observation and a separate source-side check. Individual panel frames were not recorded. The samples were silent and the receiver was muted, so receiver lock time and the first audible sample remain unmeasured.
+During the completed repeat, the source rendered all 2,219 decoded frames in 46.24 seconds. Both formats reached the correct DSP bypass and eARC callback. All four HDMI profiles returned identical hashes, the HDMI service stayed up and no DSP reset occurred. This provides a viewer observation and a separate source-side check. Individual panel frames were not recorded. This visual trial used silent samples and a muted receiver.
 
 [Moving picture test and timing](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9af05f0862a79221bfd0a8984c3ed51bd0c57dbe/C5-core-offline/supervisor/DECODER-RETRY.md#moving-picture-repeat)
 
 Each stream returned to PCM before the temporary driver was removed. An independent guard restored `TrueHD` after the second run. Both configuration databases and the saved EDID cache matched their original hashes. HDMI 3 had LG's full stock profile after selection, where an earlier idle capture showed the reduced stock profile. HDMI 1 returned to normal PCM. All six monitored services retained their process IDs and the DSP reset count remained zero.
 
 [Hardware report and measurements](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/efe6f197e531fb0e2a3681af520547ce902ac270/C5-core-offline/supervisor/DECODER-RETRY.md) · [Guard and tests](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/efe6f197e531fb0e2a3681af520547ce902ac270/C5-core-offline/supervisor/src/device/driver/late.rs)
+
+### When did the sound return?
+
+**The listener heard both DTS core and DTS-HD MA in a separate audible repeat.** A continuous video displayed a number for each alternating rising or falling chirp, using the source's HDMI audio clock. The chirps were 256 ms apart. Each stream was already playing when the module loaded.
+
+| Measurement | DTS core | DTS-HD MA |
+|---|---:|---:|
+| Initial rejection to C5 output callback, including intentional test waits | 6.91 s | 6.04 s |
+| Bypass match to C5 output callback | 34.9 ms | 107.8 ms |
+| First sound reported by the listener | Heard, timing unknown | Around tone 38 |
+
+The HD output acknowledgment appeared at 6.24 s on the source clock. Tone 38 appeared from 9.51 to 9.78 s. Allowing for the C5's output callback, the listener's estimate suggests roughly three seconds from that callback to first sound. The clocks, panel and listening position were not measured together. The test cannot separate the contributions of the TV, the eARC adapter and the receiver.
+
+An initial wait for sound is compatible with good lip sync once a stream is playing. This test measured startup behavior only. The diagnostic waits also make these numbers unsuitable as predictions of everyday boot time. [Audible trial and timing limits](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/c6ad855ea5e8a08cbb7e13526c28892eee63cf54/C5-core-offline/supervisor/DECODER-RETRY.md#audible-repeat)
 
 ## What this changes for standalone operation
 
@@ -147,7 +161,7 @@ The least disruptive candidate is a resident driver with one check when it becom
 | Same live DTS stream, fresh rejection, stopped decoder, verified eARC route | Try one guarded selection and start. Allow LG to route it first. Reevaluate the identical output once only if it remains in the recognized fallback state. |
 | Signal lost, slot changed, user changed an output, unsupported receiver or ambiguous progress | Cancel. Avoid operating on the new stream or changing the user's selection. |
 
-Before enabling this automatically we need a reliable way for the TV to establish stream progress without a cooperative source. A retained HDMI codec name alone is insufficient. We also need to check concurrent LG changes, audible recovery and playback through a real cold start and resume. This experiment leaves the ARC and Optical retry cases open.
+Before enabling this automatically we need a reliable way for the TV to establish stream progress without a cooperative source. A retained HDMI codec name alone is insufficient. We also need to check concurrent LG changes and playback through a real cold start and resume. This experiment leaves the ARC and Optical retry cases open.
 
 ## Recovery before taking a boot risk
 
