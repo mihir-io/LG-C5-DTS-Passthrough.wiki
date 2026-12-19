@@ -56,6 +56,12 @@ On a stable output, transitions among DTS, DTS-HD, Dolby and PCM worked in the t
 
 In the [standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) a single resident driver handled both silent formats, with PCM between them, using LG's own eARC profiles. Those runs verified the TV's output and were not repeated listening tests.
 
-**Still open** · Long uninterrupted playback, absolute lip sync, general compatibility with other sinks and encoders, and [DTS:X metadata preservation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges).
+## Starting late and resuming playback
+
+When the player was already sending a rejected stream, [a TV-local retry](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#can-the-tv-make-the-decision-on-its-own) restored both formats without restarting the HDMI integration service. The initial MA movie recoveries took nearly ten seconds from rejection to an eARC callback. In a separate [resident trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading), a subsequent change to MA with the module already present took 1.602 seconds from the first observation of DTS-HD to a matching callback. Each timed 20-minute interval stayed locked. The two starting events and playback sources differed.
+
+During [active standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake), the same driver remained available while LG opened the decoder again on wake. Both Quick Start+ settings produced a new matching event for each format. The video and input clock checks, carrier measurements and TV callbacks establish the TV side of the path. Acoustic onset was outside these silent wake tests.
+
+**Still open** · Multi-hour movie playback, wake after deep suspend or a fresh boot, absolute lip sync, general compatibility with other sinks and encoders, and [DTS:X metadata preservation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/HDMI-badges).
 
 **Evidence** · [Recorded and live validation](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/VALIDATION.md) · [HDMI output verifier](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/supervisor/src/output.rs) · [Resident C module](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/05a55b3398db1ca3e44d15f30c7700f21478266d/C5-core-offline/resident/README.md)

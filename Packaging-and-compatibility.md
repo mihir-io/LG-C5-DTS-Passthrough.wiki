@@ -59,7 +59,7 @@ There is a real gap before a service can run. The [boot trials](https://github.c
 | Diagnostics | On a separately reviewed candidate, demonstrate that the diagnostic returns cleanly with unchanged PCM and no resident driver. A diagnostic load itself executes kernel code. |
 | Bounded activation | Confirm fresh core and HD events on eARC, core-only behavior on applicable limited outputs, independent receiver lock and an audible control. Scope any release claim to routes actually tested. |
 | Failure and cleanup | Exercise output changes, lost sources, a stopped controller, disable, stale EDID recovery and removal. Compare with the original settings on that TV. |
-| Durable operation | Check real standby, wake, repeated format changes, sustained playback and update refusal. Ensure diagnostics outlive the short experiment's log window. |
+| Durable operation | [Forty minutes of playback](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading) and [active standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) passed in RAM. Still check extended playback, deep suspend, startup after the original processes disappear, repeated format changes and update refusal. Ensure diagnostics outlive the short experiment's log window. |
 
 If the second firmware differs only in addresses and passes these checks with the same image, a new profile may suffice. If its interfaces differ, the project may need a separate adapter or a rebuilt module. A successful second build would establish reuse across those two builds. It would still leave future releases to qualify.
 

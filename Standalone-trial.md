@@ -1,6 +1,6 @@
 # Standalone eARC operation in RAM
 
-**Follow-up** · [40 minutes of resident playback after late loading](#resident-playback-after-late-loading)
+**Follow-up** · [40 minutes of resident playback after late loading](#resident-playback-after-late-loading) · [Standby and wake with both formats](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 **One TV-side controller and one driver instance handled two separate encoded streams with a PCM interval in between.** LG supplied the source-facing EDIDs. The controller had standard input closed, made its own audio decisions, ended on its own timer and restored the measured baseline.
 
@@ -111,7 +111,13 @@ Core required one audio retry. The C5 acknowledged output 9.081 seconds after LG
 
 **Cleanup had a separate source issue.** After both intervals finished, the module unloaded and the original model and profiles returned. The final automatic PCM assertion failed because the original input's player had gone to sleep. Waking it and generating menu audio produced normal 48 kHz PCM. A second check confirmed both configuration database hashes, the saved cache, `TrueHD`, all four input profiles, zero DSP resets and no restarts of the six monitored services. No boot job or test files remained on the TV.
 
-Read the [test method and full results](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/24439211920cd4e902067052665fb8030fa43845/C5-core-offline/supervisor/ENDURANCE.md) or the [resident monitor](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/a31b792b437eb491053bf9a53bc488238258e289/C5-core-offline/supervisor/src/device/driver/late/local/endurance.rs). The test used repeated short audio samples on a black surface. Extended movie playback and operation across power states remain open.
+Read the [test method and full results](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/24439211920cd4e902067052665fb8030fa43845/C5-core-offline/supervisor/ENDURANCE.md) or the [resident monitor](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/a31b792b437eb491053bf9a53bc488238258e289/C5-core-offline/supervisor/src/device/driver/late/local/endurance.rs). The test used repeated short audio samples on a black surface. Extended movie playback remains open.
+
+## What survived standby?
+
+The next experiment kept a source transmitting while LG entered Active Standby. Each run kept one worker, its guards and its driver. On wake LG opened a new decoder path and reported a fresh eARC format without a second audio retry. Both core and MA passed with Quick Start+ off and on. A [separate comparison of LG's power log with the observer](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake#why-two-clocks-can-give-different-answers) explains why MA output appeared before webOS reported a fully active TV.
+
+These experiments answer complementary questions. The 64-second mode used LG-generated profiles. The 40-minute and standby fixtures supplied the measured HDMI input offer to establish the test signal. The latter two establish audio behavior after acquisition. They do not establish what a source sees at cold startup.
 
 ## Where the scope ends
 

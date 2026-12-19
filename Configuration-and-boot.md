@@ -69,6 +69,12 @@ One startup history showed `configd` beginning at about 2.37 s, audio output at 
 
 Audio output, video output and device reset had direct configuration-service dependencies. The network and bus had no equivalent direct requirement in that check. That does not guarantee working network recovery in a failed boot. The installed Homebrew Channel's own failsafe could skip normal startup scripts. It offered no automatic restoration of this LG key. An add-on that starts later cannot recover a failure that prevents its own startup.
 
+## Resume and fresh startup are separate cases
+
+On this C5, a normal standby request followed by network wake after roughly 30 to 67 seconds preserved the running audio supervisor and driver with either Quick Start+ setting. The power service reported Active Standby and the kernel suspend counters did not advance. LG started the decoder again for the continuing HDMI source. [Standby evidence and timing](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+
+For a future installation, first identify what survived. A process can outlive its original decoder binding. A saved model value can outlive the driver. A new boot can reuse a boot identifier. Combine uptime, process start time, module identity, service generations and the current receiver state before deciding whether to load, wait or observe recovery. Reuse a verified working path. If the driver is missing, check whether the source is already sending a recently rejected DTS stream. [Loading choices](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options)
+
 ## Proposed permanent behavior
 
 | Condition | Proposed action |

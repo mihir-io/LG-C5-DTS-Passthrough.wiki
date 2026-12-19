@@ -38,8 +38,12 @@ This wiki follows the signal through one **LG OLED77C5PUA**, firmware **33.31.69
 
 ## Where the project stands
 
+**The driver can recover a stream already in progress.** On the tested eARC path, LG initially rejected DTS. The Rust supervisor verified the rejected start on the TV and retried just the audio path. The source did not have to reopen the track. The observer saw no picture interruption in the controlled video tests. Two separate MA movie runs took **9.76 and 9.90 seconds** from rejection to a valid C5 output callback. [What late loading looks like](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#can-the-tv-make-the-decision-on-its-own)
+
 The [64-second standalone trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial) used LG-generated eARC profiles, one driver instance and a Rust controller with its command input closed. It completed both codec checks, returned to PCM and restored the original configuration. Its timer deliberately ended the test. The separate badge prototype and the direct ARC and Optical trials have different evidence.
 
-The next engineering questions concern indefinite operation, the first EDID a source reads during a route change, recovery when the driver is unavailable, and sustained playback. A power test covered an already saved setting **without** the driver. It did not validate a permanent installation.
+The [40-minute resident trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standalone-trial#resident-playback-after-late-loading) kept one module loaded for 20 minutes of core, a short PCM interval and 20 minutes of MA. Neither timed interval showed an underflow increase. The later [standby and wake study](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) found that both formats returned on their own with Quick Start+ off and on. LG stayed in Active Standby during these short tests.
+
+The open questions include extended movie playback, deep suspend and cold startup with a working launcher, the first EDID a source reads during a route change and recovery when a driver is unavailable. The earlier [power-loss trial](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot) covered a completed model save with no module loaded. The project has no permanent installation.
 
 **Reading convention.** “Observed” describes hardware or file readback. “Heard” and “displayed” describe human observations. “Replayed” means a controlled offline test. “Proposed” describes an unimplemented design. [How to interpret the evidence](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Evidence-and-glossary)
