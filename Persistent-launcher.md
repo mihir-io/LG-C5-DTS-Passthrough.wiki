@@ -1,6 +1,6 @@
 # Power-on and first-stream loading
 
-**The Rust launcher has passed offline tests. The C5 has no automatic startup job.** Earlier experiments established that a running C5 could initialize its audio driver without a stream and recover an already-rejected DTS stream. The new code connects those two paths to one independent boot guard. We still need to measure the timing and shutdown behavior on webOS.
+**The Rust launcher has passed offline tests. The C5 has no automatic DTS startup job.** Earlier experiments established that a running C5 could initialize its audio driver without a stream and recover an already-rejected DTS stream. The new code connects those two paths to one independent boot guard. A [stock restart](#stock-c5-startup-timing) now gives us a first estimate of the time available for recovery. Actual launcher startup and shutdown on webOS remain untested.
 
 [Implementation and validation report](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/84db9d77e37cdcf4e0daa36ef76658cbf9dff5ce/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
@@ -56,9 +56,44 @@ A lost controller starts bounded cleanup. For an ordinary stop during playback, 
 
 The filesystem and child processes were real. The audio backend in the failure tests was simulated. The tests did not operate a kernel driver, cut physical power or reproduce webOS snapshot restoration.
 
+## Stock C5 startup timing
+
+**LG started decoding HDMI audio about 13 seconds before the usual Homebrew startup opportunity.** This matters when a source is already sending audio as the TV starts. A movie started later, once the driver is resident or the listener is watching, has a different timeline.
+
+We requested one orderly system restart with Quick Start+ off, the original `TrueHD` model value, eARC and a silent 48 kHz stereo PCM source on HDMI 3. The boot log reported snapshot restoration. We left the Homebrew startup directory empty and installed no observer, launcher or driver. All times below use the TV's own boot clock. These values describe one restart and may differ after standby or loss of mains power.
+
+| Seconds | Observation |
+| ---: | --- |
+| 12.13 | The external input service started. Its process ID matched the later decoder request. |
+| 13.61 | The audio service reported HDMI as the input, with no codec yet. |
+| 14.90 | LG logged matching HDMI 3 EDID checksums. This establishes that a profile was available by then. The first read by the source remains unknown. |
+| 18.03 | The kernel selected PCM and started decoder 1. |
+| 18.16 | The audio output service reported HDMI PCM. |
+| 28.72 | The existing Homebrew startup script began. It includes a two-second wait before running jobs. |
+| 31.06 | The script started its ten-second wait immediately after processing the empty job directory. |
+| 31.77 | First successful remote observation of this boot. |
+| 33.04 | webOS reported normal boot completion. |
+| 41.26 | We observed the Homebrew failsafe marker cleared. |
+
+We identified the existing ten-second sleep by its parent and command line. The parent and child start times came from field 22 of `/proc/<pid>/stat` at 100 ticks per second. **31.06 seconds is an estimate for the end of the empty startup slot.** It does not measure the start of a custom job. The marker belonged to Homebrew. The independent Rust guard did not run.
+
+### Could an early DTS rejection expire?
+
+The launcher accepts a verified decoder rejection only while it is less than 14 seconds old. The owner repeats that check before activating the driver. If a DTS rejection happened at the PCM request time of 18.028 seconds, the cutoff would be 32.028 seconds. That leaves **about 0.97 seconds** at the observed Homebrew slot. Waiting for the normal boot completion signal would already miss that cutoff.
+
+For scale, an earlier DTS-HD MA test on a running TV took 2.82 seconds from worker start to the request to load the active driver. That older path would exceed this hypothetical budget by about 1.85 seconds. The new launcher has different checks. This PCM run measured neither a DTS rejection nor a failed recovery.
+
+The next experiment should measure the actual job entry and duration of the checks without loading the driver. Keep the freshness limit while evaluating an earlier launch or a way to establish that the same rejected stream has remained on the same input. Reusing an old rejection after an input change could act on the wrong decoder.
+
+### What returned after restart?
+
+The C5 reported stereo PCM over eARC while the silent source was active. Six monitored audio and HDMI services reported zero restarts and the DSP reset count stayed at zero. The set of failed system units matched the pre-test baseline. The test did not assess audible output.
+
+Inactive HDMI 1 initially used LG's shorter 256-byte EDID. Selecting HDMI 1 once restored its original profile. After returning to HDMI 3, all four EDID readbacks, both configuration databases, the EDID cache and the Homebrew startup script matched their original hashes. No profile write or HDMI service restart was required.
+
 ## What a real boot must establish
 
-1. Find when webOS can start the launcher relative to the first HDMI offer and first decoder request. A rejected stream must still have fresh supporting evidence. The current age limit is 14 seconds.
+1. Measure a real startup job against the first decoder request. Determine whether the owner can validate an already-playing stream within the 14-second age limit.
 2. Verify a harmless one-use startup and a second start that correctly skips it. Then test the real driver with ordinary audio and with a source already sending DTS.
 3. Check whether normal shutdown gives the guard time to retire the driver while the audio graph is still observable. Without a clean stop after loading, recurring mode stays off on the next fresh start.
 4. Verify disable, the original `TrueHD` field, actual HDMI readback and ordinary audio. A restored setting and the EDID already cached by a source can differ.
