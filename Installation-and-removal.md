@@ -1,6 +1,6 @@
 # What happens when the app is removed?
 
-**The C5 has run the [webOS control app](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8155de58d153b08c836c523e9520246fe4ea9a61/C5-core-offline/webos/README.md).** On first launch it asked for access. After explicit approval the screen showed **Compatibility verified** and **Ready to install**. The latter refers to the audio software. Installing the IPK places the controller and module files inside the package, with no startup entry and no driver loaded.
+**The C5 has run the [webOS control app](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/v0.1.7/C5-core-offline/webos/README.md).** On first launch it asked for access. After explicit approval the screen showed **Compatibility verified** and **Ready to install**. The latter refers to the audio software. Installing the IPK places the controller and module files inside the package, with no startup entry and no driver loaded.
 
 The app package, the audio backend and LG's saved setting have different lifetimes. [Homebrew Channel v0.8.0 asks webOS to remove a package by ID](https://github.com/webosbrew/webos-homebrew-channel/blob/v0.8.0/services/service.ts#L252-L272). We have no verified callback from that operation to undo external changes. Removing just the app could leave the controller running and the saved setting in place.
 
@@ -31,9 +31,45 @@ All 24 files belonging to the separate control app remained intact. Its Homebrew
 
 The [restoration check](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/5eb474b3699573cfa3ff8c706722d7537b390a86/C5-core-offline/supervisor/MANAGEMENT.md#disabled-installation-on-the-c5) found that the saved and effective settings already matched. No change to `edidType` was necessary.
 
+## Automatic HDMI refresh and safe release
+
+Opening the app, enabling DTS, and seeing a working audio path are separate milestones. A source decides which formats it can send by reading its HDMI input's EDID. The TV can have the correct value saved while that source still sees an old offer.
+
+```mermaid
+flowchart TD
+  A["Enable in the foreground app"] --> B["Save and verify TrueHD+dts"]
+  B --> C{"Stale offer on an eligible input?"}
+  C -->|Yes| D["Update that input once and verify the full EDID"]
+  C -->|No| E["Wait for a qualified eARC route"]
+  D --> E
+  E --> F{"Loading policy"}
+  F -->|At power on| G["Check the route and audit the driver"]
+  F -->|First DTS stream| H["Observe the current DTS request"]
+  H --> G
+  G --> I["Verify playback and keep the driver loaded"]
+  I --> J["Stop playback and disable in the app"]
+  J --> K{"Decoder, output and counters idle?"}
+  K -->|No| L["Keep waiting"]
+  L --> K
+  K -->|Yes| M["Unload, restore TrueHD and verify the HDMI offers"]
+  M --> N["Remove the audio software, then remove the app"]
+```
+
+The app checks both LG control records, the source-facing EDID and the receiver/soundbar before asking LG to refresh a connected bitstream input. It leaves the return port and inputs already advertising the requested formats alone. A player may briefly lose its HDMI connection during that change. There is no routine eARC switch or HDMI service restart.
+
+### Why the last format still matters
+
+- **Startup.** LG sometimes restarts PCM when the app closes without reporting a fresh HDMI mode. The decoder can start and stop on different workers in the same service. The supervisor checks the decoder, service, input and event order before considering that history valid. The current DTS request and hardware checks are still required.
+- **Removal.** LG can keep the last sampling clock and even the DTS label after a player stops. The supervisor requires both decoders stopped, the bound slot muted, the other slot closed, and the output and counters stable. When an encoded label remains, video notifications must advance and audio notifications must stay fixed on the corresponding port. The check applies only to a release request in the management app.
+- **Manual eARC changes.** Turning off eARC can switch Sound Out to TV Speaker. The checklist warns before the change, rejects stale settings and directs the user to Sound Out. It leaves the choice of speakers to the user.
+
+On a running C5, **First DTS stream** passed DTS-HD MA followed by DTS core. **At power on** passed DTS core followed by DTS-HD MA. Each pair used one driver instance. The C5 reported the expected 48 kHz core and 192 kHz DTS-HD eARC output. Each stream held 46 consecutive valid readings over 14 seconds with no DSP reset or increase in underflows during that interval. The clips were silent. This measured the TV's output, without an independent listening check. Both runs restored `TrueHD` and all four original HDMI profiles through the app before uninstall. Neither run needed an eARC toggle, HDMI service restart or a separate PCM track for release.
+
+Keep the app open until restoration finishes. After a background release the saved model can be correct while a source still has stale capabilities. If the TV cannot verify a quiet path, leave the installation and receipt intact. See the [release requirements](https://github.com/mihir-io/LG-C5-DTS-Passthrough/releases/tag/v0.1.7) and [test notes](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/v0.1.7/C5-core-offline/supervisor/MANAGEMENT.md).
+
 ## Playback and removal on the C5
 
-**The app restored the original `TrueHD` value after real activation.** Both silent playback checks passed over eARC. The [trial on firmware 33.31.69](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8155de58d153b08c836c523e9520246fe4ea9a61/C5-core-offline/supervisor/MANAGEMENT.md#activation-through-the-app-on-the-c5) needed assistance at startup and during cleanup. It used **At power on** while the TV was already running.
+**The app restored the original `TrueHD` value after real activation.** Both silent playback checks passed over eARC. The earlier 0.1.3 [trial on firmware 33.31.69](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/8155de58d153b08c836c523e9520246fe4ea9a61/C5-core-offline/supervisor/MANAGEMENT.md#activation-through-the-app-on-the-c5) needed assistance at startup and during cleanup. It used **At power on** while the TV was already running.
 
 ### What the three status checks mean
 
@@ -151,6 +187,6 @@ The report preview shows the event count. **View details** shows the exact event
 - The controller recognizes the management app for safe release by an existing owner when HDMI audio is silent and the decoders and counters are stable. The foreground exception cannot initiate driver loading.
 - Both loading modes passed a simulated package deletion and reinstall in disposable directories. A held activation lock delayed removal. A failed setting restore kept the receipt and blocked reactivation. After another change to the field, a retry restored the original before removing the backend.
 - The default supervisor passed 190 native tests and 188 under ARM emulation, plus seven example tests each. The audio decision engine matched the earlier build on 19 recordings with 2,249 responses and 34 fault cases.
-- The [hardware startup trials](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) used temporary jobs. The [packaged playback trial](#playback-and-removal-on-the-c5) ran on an already active TV. Unassisted activation and release, the packaged first-stream option, app deletion and reinstall through Homebrew Channel, cold boot and overnight operation still need hardware checks with this package. This automatic startup policy currently qualifies only the measured eARC route.
+- The [hardware startup trials](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Persistent-launcher) used temporary jobs. The packaged v0.1.7 tests exercised both loading policies on a running TV with a matching eARC route. Cold boot, app deletion and reinstallation, and overnight operation remain separate checks for this IPK.
 
 [Source and validation notes](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/5eb474b3699573cfa3ff8c706722d7537b390a86/C5-core-offline/supervisor/MANAGEMENT.md) · [Packaging and compatibility](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Packaging-and-compatibility) · [Configuration and boot](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Configuration-and-boot)
