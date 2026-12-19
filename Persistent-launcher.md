@@ -1,8 +1,8 @@
 # Power-on and first-stream loading
 
-**Both policies have activated the driver at startup on the C5.** [One-use jobs](#one-use-driver-startup) recovered a source already sending core or MA, and a later first stream. Startup remains sensitive to scheduling. A recurring installation has not been validated.
+**Both loading modes passed on the C5.** The [event-based trials](#event-based-hardware-results) recovered core and MA already playing at startup and a later first stream after PCM. The earlier [timed trials](#one-use-driver-startup) explain why the policy changed. Recurring installation remains unverified.
 
-[Hardware-tested revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/e46335702d97efc12b36b93b9042cd5e42333c82/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
+[Hardware-tested revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9e35397e1c21a50c2cad3d3abca69ce4d36e8373/C5-core-offline/supervisor/LAUNCHER.md) · [Earlier playback timings](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Loading-options#first-stream-listener-in-ram) · [What survived standby](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake)
 
 ## Which option would I notice?
 
@@ -239,7 +239,7 @@ The guard can prevent another attempt on a fresh launch when its durable record 
 
 ## Event-based recovery candidate
 
-The [experimental Rust path](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/ca240f4bcdc6a4adccca1cc2a321b2805e4938a4/C5-core-offline/supervisor/LAUNCHER.md#event-based-startup-under-evaluation) applies to both loading preferences. It is **opt-in and tested offline**. The hardware results above used the earlier policy.
+The [experimental Rust path](https://github.com/mihir-io/LG-C5-DTS-Passthrough/blob/9e35397e1c21a50c2cad3d3abca69ce4d36e8373/C5-core-offline/supervisor/LAUNCHER.md#event-based-startup-under-evaluation) applies to both loading preferences. It is **opt-in and tested on the C5**. The hardware results above used the earlier policy.
 
 ```mermaid
 flowchart TD
@@ -261,4 +261,35 @@ The 14, 18 and 22 second limits on request age are absent from this candidate. A
 
 Routing waits for either LG's own decision or a confirmed muted fallback while new packets arrive. Output confirmation requires the expected decoder and eARC callback. Timeouts interrupt stalled work. They never grant permission for a route change. Packet sampling, callback correlation, process heartbeats and quiet removal still use time where duration conveys information about stability or liveness.
 
-The event build passed 161 native and 159 emulated ARM unit tests. The output checker separately matched five captured eARC sequences and rejected all 30 altered versions. The next hardware comparison should start with observation alone, including a deliberately late observation and a source change that must invalidate the old request.
+The updated event build passed 162 native and 160 emulated ARM unit tests. The playback replay matched 2,249 decisions across 19 recordings on the native build, emulated ARM and the C5. Both builder targets stopped on all 34 injected playback faults. The output checker separately matched five captured eARC sequences and rejected all 30 altered versions.
+
+## Event-based hardware results
+
+The [same Rust revision](https://github.com/mihir-io/LG-C5-DTS-Passthrough/commit/9e35397e1c21a50c2cad3d3abca69ce4d36e8373) passed all four runs on HDMI 3 with bitstream input, eARC, Pass Through and Quick Start+ off. Each run used a one-use startup job. Power-on tests kept the encoded source playing across a software restart. In first-stream mode stereo PCM played with the driver absent and the permission still available. Only then did the source switch to DTS.
+
+| Mode and format | What happened before recovery | Time from LG rejection to eARC output | Time from launcher entry to eARC output |
+| --- | --- | ---: | ---: |
+| Power-on, core | LG rejected the stream 12.16 s before launch | 19.14 s | 6.98 s |
+| Power-on, HD MA | LG rejected the stream 13.89 s before launch | 20.00 s | 6.11 s |
+| First-stream, core | Launcher waited through 39.88 s before rejection | 5.77 s | Includes time waiting for playback |
+| First-stream, HD MA | Launcher waited through 42.69 s before rejection | 5.84 s | Includes time waiting for playback |
+
+The endpoint is LG's eARC callback after the decoder accepted the correct status event and LG set the non-PCM format. The silent streams give no measure of audible receiver delay. In everyday use, power-on can start the driver while the viewer navigates menus. The power-on numbers above cover the harder case where the source is already streaming. Both first-stream runs include the time it took to load the driver after the first DTS rejection. No additional driver load was needed within a run.
+
+### What changed at the old deadline
+
+In the power-on MA test the controller and owner took their first samples 14.057 s and 14.193 s after rejection. Both would previously have been too late. The final check was also beyond the old 18 s activation limit. The C5 validated the same HDMI request, verified packet movement and confirmed event 7 followed by the 192 kHz, eight-slot output.
+
+An earlier, deliberately delayed core experiment also exercised invalidation. The first rejection at 18.859 s was followed by NO_AUDIO and Stop. The source returned with a new rejection at 35.056 s. A pair of observers agreed on the replacement. When the one-use launcher was started at 65.149 s, it verified a request older than 30 seconds. Event 5 and the two-slot 48 kHz output followed. The interval from launcher entry to output was 5.71 s. These timestamps depend on how long the C5 keeps its event history.
+
+### Why a PCM transition matters
+
+In the first attempt at MA after stereo PCM, the audit found a single renderer with the pipeline flag set. In the boot MA trace that flag was clear. The owner declined to activate the driver and restored TrueHD.
+
+The revised reader checks that LG started PCM and later stopped it on the same decoder and input. It can follow the brief DEFAULT and NO_AUDIO reports seen between formats. Both processes must agree on the PCM stop identity. The additional renderer case also requires the peer renderer and encoder to be absent, both decoders stopped and PCM bypass off. A missing or mismatched history blocks that exception. The repeated test reproduced the flags and passed. This was a supervisor change. The kernel driver stayed the same.
+
+### Stability and removal
+
+Each row had one permission claim, one driver load and one accepted Start. Two samples per row, 10.8 to 24.1 seconds apart, showed the same driver with unchanged underflow counts. Counts could rise during the transition. No DSP reset occurred. These short tests cover startup, with sustained playback and recurring installations outside their scope.
+
+The temporary package was removed and TrueHD restored. A stock restart on HDMI 3 restored the EDID read by the active source. HDMI 1 still held a different profile until selected once. On return to HDMI 3 all four EDIDs, both configuration databases, the menu cache and startup script matched their baselines. Stock 48 kHz stereo PCM passed and the C5 had no test job, supervisor or driver left.
