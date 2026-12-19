@@ -193,6 +193,8 @@ The lab stops the stream and unloads the module at the end. A first attempt at c
 
 ### What happens on wake?
 
+See [Standby and wake](https://github.com/mihir-io/LG-C5-DTS-Passthrough/wiki/Standby-and-wake) for the LG power log, source continuity, the difference between the service timestamp and the sampled state, and the cleanup repeat.
+
 The C5 returned to DTS over eARC on its own in four short standby checks. Each test began with a running driver and a verified HDMI input. The source kept transmitting while the TV was in standby. A network wake request brought the TV back. The supervisor observed the existing driver and LG's new decoder start without issuing another audio command.
 
 | Quick Start+ | DTS core | DTS-HD MA |
